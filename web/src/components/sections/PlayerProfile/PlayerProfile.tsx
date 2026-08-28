@@ -1,41 +1,41 @@
+import { KitNumber } from "@/components/primitives/KitNumber";
 import { EditorialHeading } from "@/components/primitives/EditorialHeading";
 import { Reveal } from "@/components/primitives/Reveal";
 import { SectionLabel } from "@/components/primitives/SectionLabel";
-import { cn } from "@/lib/cn";
 
 const FRAGMENTS = [
   {
     n: "01",
     emoji: "🔍",
-    accent: "text-data",
+    accent: "stroke-data",
     title: "Curious by default",
     body: "I like knowing why something works, not merely that it works.",
   },
   {
     n: "02",
     emoji: "🏏",
-    accent: "text-ball",
+    accent: "stroke-ball",
     title: "Cricket occupies unreasonable amounts of brain space",
     body: "Sports analytics is where a long-standing obsession and my work with data start colliding.",
   },
   {
     n: "03",
     emoji: "🧑‍🏫",
-    accent: "text-pitch",
+    accent: "stroke-pitch",
     title: "I teach",
     body: "As a Teaching Assistant at IIT Madras, I've cared almost as much about explaining an idea clearly as discovering it.",
   },
   {
     n: "04",
     emoji: "🛠️",
-    accent: "text-sunset",
+    accent: "stroke-sunset",
     title: "I build things",
     body: "Models, dashboards, and the occasional PostgreSQL query at inconvenient hours.",
   },
   {
     n: "05",
     emoji: "🚀",
-    accent: "text-data",
+    accent: "stroke-data",
     title: "Still exploring",
     body: "I'm ambitious about where data and sports analytics can take me — I'm just not pretending the story's finished.",
   },
@@ -59,9 +59,7 @@ export function PlayerProfile() {
             delay={i * 0.08}
             className="group flex gap-6 rounded-2xl p-4 transition-colors hover:bg-mist/60"
           >
-            <span className={cn("font-mono text-2xl font-light", fragment.accent)}>
-              {fragment.n}
-            </span>
+            <KitNumber value={fragment.n} strokeClassName={fragment.accent} />
             <div>
               <h3 className="mb-2 flex items-center gap-2 font-display text-xl font-bold text-ink">
                 {fragment.title}

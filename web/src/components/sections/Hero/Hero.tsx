@@ -8,8 +8,8 @@ import { site } from "@/content/site";
 // Code-split out of the critical bundle — it's a decorative, interactive
 // widget with no bearing on the Hero's LCP text, so it shouldn't compete for
 // hydration time with it.
-const IdentityBoard = dynamic(
-  () => import("@/components/sections/Hero/IdentityBoard").then((mod) => mod.IdentityBoard),
+const JerseyBack = dynamic(
+  () => import("@/components/sections/Hero/JerseyBack").then((mod) => mod.JerseyBack),
   { loading: () => <div className="h-[320px] w-full md:h-[420px]" /> },
 );
 
@@ -50,7 +50,7 @@ export function Hero() {
           </a>
         </div>
 
-        <IdentityBoard />
+        <JerseyBack />
       </div>
     </section>
   );

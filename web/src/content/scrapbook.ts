@@ -63,4 +63,18 @@ export const scrapbook: ScrapbookItem[] = [
     width: 1400,
     height: 1050,
   },
+  {
+    src: "/scrapbook/scrap-11.jpg",
+    caption: "Kensington Oval, 29 June 2024",
+    rotate: -2,
+    width: 1280,
+    height: 853,
+  },
+  {
+    src: "/scrapbook/scrap-12.jpg",
+    caption: "World Cup night, everyone in frame",
+    rotate: 2,
+    width: 1400,
+    height: 1343,
+  },
 ];
