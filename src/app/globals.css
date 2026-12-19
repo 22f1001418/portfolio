@@ -1,0 +1,115 @@
+@import "tailwindcss";
+
+/** ═══════════════════════════════════════════════════════ Design tokens — Kshitij Maheshwari portfolio… */
+
+@theme {
+  /* Base */
+  /** Palette: Team India's kit. */
+  --color-paper: #faf7f1; /* warm off-white canvas, not pure white */
+  --color-ink: #0d1730; /* navy-black — text and the dark sections */
+  --color-ink-muted: #4e566a; /* cool slate for body copy / secondary text */
+
+  /* Accents — never let all of these compete in one viewport */
+  --color-pitch: #0b3a8e; /* deep India blue — the main colour */
+  --color-data: #1f6fe5; /* jersey blue — data/technology accent */
+  --color-energy: #ff8f1f; /* saffron — highlights, the marker swipe */
+  --color-sunset: #f26a1b; /* deeper saffron for small playful bits */
+  --color-ball: #c8102e; /* cricket-ball leather red — cursor, the live dot */
+
+  /* Secondary surfaces */
+  --color-sky: #e6eefc; /* soft blue wash */
+  --color-cream: #f4eee2; /* muted cream band */
+  --color-mist: #eceef3; /* pale cool gray, card/panel surfaces */
+  --color-blush: #ffead6; /* soft saffron tint */
+
+  /* Fonts */
+  --font-display: var(--font-space-grotesk), "Space Grotesk", sans-serif;
+  --font-body: var(--font-geist), "Geist", sans-serif;
+  --font-mono: var(--font-jetbrains-mono), "JetBrains Mono", monospace;
+  --font-serif: var(--font-instrument-serif), "Instrument Serif", Georgia, serif;
+}
+
+html,
+body {
+  /** Full-bleed decorative layers (hero washes, scrapbook) may reach past the viewport edge; clip rather than… */
+  overflow-x: clip;
+}
+
+body {
+  background-color: var(--color-paper);
+  color: var(--color-ink);
+}
+
+@keyframes marquee {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+/* Page loader: hides itself if scripts never run, and never shows for reduced motion. */
+.km-loader {
+  animation: km-loader-failsafe 0.3s ease 6s forwards;
+}
+@keyframes km-loader-failsafe {
+  to {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .km-loader {
+    display: none;
+  }
+}
+
+/** ═══════════════════════════════════════════════════════ Playful layer — the "cheerful" pass. */
+
+/* Highlighter swipe behind a word, like a marker pen on paper. The gradient
+   sits behind the text baseline so descenders stay readable. */
+.marker {
+  position: relative;
+  white-space: nowrap;
+}
+.marker::before {
+  content: "";
+  position: absolute;
+  /* Starts below the cap height so it reads as a pen swiped through the
+     word, not a solid block behind it — important at hero type sizes. */
+  inset: 0.34em -0.1em 0.22em;
+  z-index: -1;
+  border-radius: 0.15em 0.5em 0.2em 0.4em;
+  background: linear-gradient(
+    100deg,
+    color-mix(in oklab, var(--color-energy) 70%, transparent) 0%,
+    color-mix(in oklab, var(--color-energy) 85%, transparent) 60%,
+    color-mix(in oklab, var(--color-energy) 55%, transparent) 100%
+  );
+  transform: rotate(-0.6deg);
+}
+/** Cursor handoff: the ball cursor sets this class on <html> once it has confirmed a fine pointer + motion is… */
+html.ball-cursor,
+html.ball-cursor * {
+  cursor: none;
+}
+html.ball-cursor input,
+html.ball-cursor textarea,
+html.ball-cursor [contenteditable="true"] {
+  cursor: text;
+}
+
+/* Respect prefers-reduced-motion for anything not driven by Framer Motion's
+   MotionConfig (raw CSS animations, marquee, etc). */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
