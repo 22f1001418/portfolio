@@ -1,16 +1,31 @@
-# React + Vite
+Kshitij Maheshwari's portfolio — a [Next.js](https://nextjs.org) site.
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Built with Next.js 16, React 19, TypeScript, Tailwind CSS 4, Framer Motion / Motion, [Lenis](https://lenis.darkroom.engineering) smooth scrolling and [Animate UI](https://animate-ui.com) animated icons. Cricket and tool icons come from IconMCP, Lucide Lab, Hugeicons and Simple Icons.
 
-Currently, two official plugins are available:
+## Getting Started
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Install dependencies, then run the development server:
 
-## React Compiler
+```bash
+npm install
+npm run dev
+```
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
-## Expanding the Oxlint configuration
+Page content (roles, projects, skills, links) lives in `src/content/`. Sections are in `src/components/sections/`.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+## Build
+
+```bash
+npm run build
+npm run start
+```
+
+## Deploy on Vercel
+
+The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+
+Set `NEXT_PUBLIC_SITE_URL` (e.g. `https://your-domain.com`) so the link preview, sitemap and search metadata use the real address. Security headers are set in `next.config.ts`.
+
+Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
