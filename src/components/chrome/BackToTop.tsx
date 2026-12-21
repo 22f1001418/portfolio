@@ -14,7 +14,7 @@ export function BackToTop() {
         if (lenis) lenis.scrollTo(0, { duration: 1.6 });
         else window.scrollTo({ top: 0, behavior: "smooth" });
       }}
-      className="inline-flex items-center gap-2 self-start rounded-full bg-paper/[0.06] px-4 py-2.5 font-body text-sm font-semibold text-paper ring-1 ring-paper/15 transition-colors hover:bg-paper/10 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-energy md:self-auto"
+      className="inline-flex items-center gap-2 self-start rounded-full font-body text-sm text-paper/50 transition-colors hover:text-paper focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-energy md:self-auto"
     >
       <span className="-rotate-90">
         <AnimatedIcon icon="arrow-right" size={16} playOnView={false} />

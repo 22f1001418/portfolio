@@ -17,7 +17,7 @@ const RUN_STYLE: Record<number, { stroke: string; dot: string; hex: string }> = 
   1: { stroke: "stroke-sky/45", dot: "bg-sky/70", hex: "#e6eefc" },
   2: { stroke: "stroke-sky/60", dot: "bg-sky/85", hex: "#e6eefc" },
   3: { stroke: "stroke-sky/75", dot: "bg-sky", hex: "#e6eefc" },
-  4: { stroke: "stroke-sunset/80", dot: "bg-sunset", hex: "#f26a1b" },
+  4: { stroke: "stroke-[#7fb0ff]", dot: "bg-[#7fb0ff]", hex: "#7fb0ff" },
   6: { stroke: "stroke-energy/80", dot: "bg-energy", hex: "#ff8f1f" },
 };
 
@@ -50,9 +50,19 @@ export function WagonWheel() {
   );
   const totals = useMemo(() => {
     const list = cricketShots.filter((_, i) => shown[i]);
+    const runs = list.reduce((sum, s) => sum + s.runs, 0);
+    const sum = (r: number[]) => list.filter((s) => r.includes(s.runs)).reduce((t, s) => t + s.runs, 0);
     return {
-      runs: list.reduce((sum, s) => sum + s.runs, 0),
+      runs,
       balls: list.length,
+      strikeRate: list.length ? (runs / list.length) * 100 : 0,
+      boundaryShare: runs ? (sum([4, 6]) / runs) * 100 : 0,
+      dots: list.filter((s) => s.runs === 0).length,
+      split: [
+        { key: "6s", runs: sum([6]), cls: "bg-energy" },
+        { key: "4s", runs: sum([4]), cls: "bg-[#7fb0ff]" },
+        { key: "Running", runs: sum([1, 2, 3]), cls: "bg-sky" },
+      ],
     };
   }, [shown]);
   const counts = useMemo(
@@ -81,7 +91,8 @@ export function WagonWheel() {
   const draw = inView || reducedMotion;
 
   return (
-    <div className="flex flex-col items-center gap-5">
+    <div className="grid grid-cols-1 gap-10 rounded-[28px] bg-paper/[0.035] p-5 ring-1 ring-paper/10 sm:p-8 md:grid-cols-[minmax(0,380px)_minmax(0,1fr)] md:gap-12 lg:p-10">
+      <div className="flex flex-col items-center gap-5">
       <div
         ref={wheelRef}
         onPointerMove={pickFromPointer}
@@ -228,7 +239,7 @@ export function WagonWheel() {
       </div>
 
       {/* Filter by runs */}
-      <div className="flex flex-wrap justify-center gap-1.5" role="group" aria-label="Show shots by runs">
+      <div className="flex flex-wrap justify-center gap-1" role="group" aria-label="Show shots by runs">
         <button
           type="button"
           onClick={() => {
@@ -237,7 +248,7 @@ export function WagonWheel() {
           }}
           aria-pressed={filter === null}
           className={cn(
-            "rounded-full px-3 py-1.5 font-mono text-xs transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-energy",
+            "rounded-full px-2.5 py-1.5 font-mono text-xs transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-energy",
             filter === null ? "bg-energy text-ink" : "bg-paper/10 text-paper/70 hover:bg-paper/15",
           )}
         >
@@ -253,7 +264,7 @@ export function WagonWheel() {
             }}
             aria-pressed={filter === r}
             className={cn(
-              "flex items-center gap-1.5 rounded-full px-3 py-1.5 font-mono text-xs transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-energy",
+              "flex items-center gap-1.5 rounded-full px-2.5 py-1.5 font-mono text-xs transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-energy",
               filter === r ? "bg-paper text-ink" : "bg-paper/10 text-paper/70 hover:bg-paper/15",
             )}
           >
@@ -263,20 +274,68 @@ export function WagonWheel() {
         ))}
       </div>
 
-      <div className="w-full rounded-2xl border border-ink/10 bg-paper p-5 sm:p-6" aria-live="polite">
-        <div className="flex items-baseline justify-between gap-4 border-b border-ink/10 pb-3">
-          <p className="font-display text-3xl leading-none font-bold text-ink tabular-nums">
-            {totals.runs}
-            <span className="ml-1.5 font-body text-sm font-normal text-ink-muted">
-              runs off {totals.balls} {totals.balls === 1 ? "ball" : "balls"}
-            </span>
-          </p>
-          <span
-            className="h-3 w-3 shrink-0 rounded-full"
-            style={{ backgroundColor: active ? RUN_STYLE[active.runs].hex : "transparent" }}
-          />
+      </div>
+
+      {/* The readout: what the shots on screen add up to. */}
+      <div className="flex min-w-0 flex-col" aria-live="polite">
+        <div className="flex items-start justify-between gap-4">
+          <h3 className="font-display text-xl font-bold text-paper sm:text-2xl">How I read an innings</h3>
+          <span className="shrink-0 rounded-full px-2.5 py-1 font-mono text-[11px] text-paper/55 ring-1 ring-paper/15">
+            Sample data
+          </span>
         </div>
-        <div className="min-h-[72px] pt-3">
+
+        <p className="mt-8 flex items-baseline gap-3">
+          <span className="font-display text-[clamp(3.5rem,8vw,5.5rem)] leading-[0.85] font-bold tracking-tight text-paper tabular-nums">
+            {totals.runs}
+          </span>
+          <span className="font-body text-base text-paper/60">
+            runs off {totals.balls} {totals.balls === 1 ? "ball" : "balls"}
+          </span>
+        </p>
+
+        <dl className="mt-8 grid grid-cols-3 divide-x divide-paper/10 border-y border-paper/10">
+          {[
+            { label: "Strike rate", value: totals.strikeRate.toFixed(1) },
+            { label: "From boundaries", value: `${Math.round(totals.boundaryShare)}%` },
+            { label: "Dot balls", value: String(totals.dots) },
+          ].map((stat, i) => (
+            <div key={stat.label} className={cn("py-4", i === 0 ? "pr-4" : "px-4")}>
+              <dd className="font-display text-2xl leading-none font-bold text-paper tabular-nums sm:text-[28px]">
+                {stat.value}
+              </dd>
+              <dt className="mt-2 font-body text-[13px] text-paper/55">{stat.label}</dt>
+            </div>
+          ))}
+        </dl>
+
+        <div className="mt-7">
+          <p className="mb-3 font-body text-sm text-paper/60">Where the runs came from</p>
+          <div className="flex h-2.5 gap-0.5 overflow-hidden rounded-full bg-paper/10">
+            {totals.split.map((part) =>
+              part.runs > 0 ? (
+                <motion.span
+                  key={part.key}
+                  layout
+                  className={cn("h-full first:rounded-l-full last:rounded-r-full", part.cls)}
+                  style={{ flexGrow: part.runs }}
+                  transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+                />
+              ) : null,
+            )}
+          </div>
+          <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-1.5 font-body text-[13px] text-paper/65">
+            {totals.split.map((part) => (
+              <li key={part.key} className="flex items-center gap-2">
+                <span className={cn("h-2 w-2 rounded-full", part.cls)} />
+                {part.key}
+                <span className="font-mono text-paper/90 tabular-nums">{part.runs}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div className="mt-auto min-h-[88px] border-t border-paper/10 pt-5 max-md:mt-8">
           {active ? (
             <motion.div
               key={activeIndex}
@@ -284,20 +343,18 @@ export function WagonWheel() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.2 }}
             >
-              <p className="mb-1 font-display text-xl font-bold text-ink">
+              <p className="flex items-center gap-2.5 font-display text-lg font-bold text-paper">
+                <span className={cn("h-2.5 w-2.5 rounded-full", RUN_STYLE[active.runs].dot)} />
                 {active.runs} {active.runs === 1 ? "run" : "runs"} · {active.zone}
               </p>
-              <p className="font-body text-ink-muted">{active.note}</p>
+              <p className="mt-1 font-body text-paper/65">{active.note}</p>
             </motion.div>
           ) : (
-            <p className="font-body text-ink-muted">
+            <p className="font-body text-paper/50">
               Hover, tap, or tab through the wheel to see each shot.
             </p>
           )}
         </div>
-        <p className="mt-3 border-t border-ink/10 pt-3 font-body text-xs text-ink-muted">
-          Sample data — illustrative, not a real innings
-        </p>
       </div>
     </div>
   );

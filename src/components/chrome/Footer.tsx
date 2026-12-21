@@ -1,11 +1,10 @@
 import { AnimatedIcon, IconHoverGroup } from "@/components/icons/AnimatedIcon";
-import { CricketBall } from "@/components/animate-ui/icons/cricket";
 import { BackToTop } from "@/components/chrome/BackToTop";
 import { site } from "@/content/site";
 import { toolLogos } from "@/content/toolLogos";
 import { navSections } from "@/lib/sections";
 
-function BrandMark({ d, size = 20 }: { d: string; size?: number }) {
+function BrandMark({ d, size = 16 }: { d: string; size?: number }) {
   return (
     <svg viewBox="0 0 24 24" width={size} height={size} fill="currentColor" aria-hidden="true">
       <path d={d} />
@@ -13,137 +12,80 @@ function BrandMark({ d, size = 20 }: { d: string; size?: number }) {
   );
 }
 
+/** One job: how to reach him. The email is the action; everything else is quiet. */
 export function Footer() {
   const year = new Date().getFullYear();
 
-  const channels = [
-    {
-      label: "Email",
-      href: `mailto:${site.email}`,
-      icon: <AnimatedIcon icon="mail" size={20} playOnView={false} />,
-      primary: true,
-    },
-    {
-      label: "LinkedIn",
-      href: site.linkedin,
-      icon: <BrandMark d={toolLogos.linkedin.d} />,
-      primary: false,
-    },
-    {
-      label: "GitHub",
-      href: site.github,
-      icon: <BrandMark d={toolLogos.github.d} />,
-      primary: false,
-    },
+  const socials = [
+    { label: "LinkedIn", href: site.linkedin, d: toolLogos.linkedin.d },
+    { label: "GitHub", href: site.github, d: toolLogos.github.d },
   ];
 
   return (
-    <footer id="contact" className="relative scroll-mt-24 overflow-hidden bg-ink text-paper">
-      {/* A ball left in the corner of the ground. */}
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute -top-16 -right-16 text-paper/[0.05] md:-top-24 md:-right-10"
-      >
-        <span className="block animate-[spin_40s_linear_infinite] motion-reduce:animate-none">
-          <CricketBall size={360} />
-        </span>
-      </span>
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-[linear-gradient(90deg,transparent,var(--color-energy),transparent)] opacity-60"
-      />
-
-      <div className="relative mx-auto max-w-[1200px] px-5 pt-20 pb-14 sm:px-8 md:px-16 md:pt-28 md:pb-20">
-        <div className="grid grid-cols-1 gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-end">
+    <footer id="contact" className="relative scroll-mt-24 bg-ink text-paper">
+      <div className="mx-auto max-w-[1200px] px-5 pt-24 pb-10 sm:px-8 md:px-16 md:pt-32">
+        <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end lg:gap-16">
           <div>
-            <h2 className="font-display text-[clamp(2.75rem,8vw,5.25rem)] leading-[0.9] font-bold tracking-tight uppercase">
+            <h2 className="font-display text-[clamp(2.75rem,8vw,5rem)] leading-[0.9] font-bold tracking-tight uppercase">
               Still <span className="text-energy">curious?</span>
             </h2>
-            <p className="mt-6 max-w-md font-body text-base leading-relaxed text-paper/70 sm:text-lg">
+            <p className="mt-6 max-w-md font-body text-base leading-relaxed text-paper/65 sm:text-lg">
               If you&apos;re working on something involving data, ML, education, or sports, I&apos;d
               love to hear about it.
             </p>
           </div>
 
-          {/* Every way to reach him, once. */}
-          <ul className="flex flex-col gap-3">
-            {channels.map((c) => (
-              <li key={c.label}>
-                <IconHoverGroup
-                  as="a"
-                  href={c.href}
-                  {...(c.primary ? {} : { target: "_blank", rel: "noopener noreferrer" })}
-                  className={
-                    "group flex items-center gap-4 rounded-2xl px-4 py-3.5 transition-[background-color,transform,box-shadow] duration-300 hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-energy sm:px-5 " +
-                    (c.primary
-                      ? "bg-energy text-ink shadow-[0_14px_40px_-18px_rgba(255,143,31,0.7)]"
-                      : "bg-paper/[0.04] ring-1 ring-paper/10 hover:bg-paper/[0.08]")
-                  }
-                >
-                  <span
-                    className={
-                      "flex h-11 w-11 shrink-0 items-center justify-center rounded-xl " +
-                      (c.primary ? "bg-ink text-energy" : "bg-paper/10 text-paper")
-                    }
+          <div className="flex flex-col gap-5 lg:items-end">
+            <IconHoverGroup
+              as="a"
+              href={`mailto:${site.email}`}
+              className="group inline-flex items-center gap-3 self-start rounded-full bg-energy py-2.5 pr-2.5 pl-6 font-body text-[15px] font-semibold text-ink transition-[translate,box-shadow] duration-300 hover:-translate-y-0.5 hover:shadow-[0_16px_36px_-16px_rgba(255,143,31,0.75)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-energy lg:self-end"
+            >
+              {site.email}
+              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-ink text-energy transition-transform duration-300 group-hover:-rotate-45">
+                <AnimatedIcon icon="arrow-right" size={16} playOnView={false} />
+              </span>
+            </IconHoverGroup>
+
+            <ul className="flex gap-2 lg:justify-end">
+              {socials.map((s) => (
+                <li key={s.label}>
+                  <a
+                    href={s.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 rounded-full px-4 py-2 font-body text-sm text-paper/75 ring-1 ring-paper/15 transition-colors duration-300 hover:bg-paper hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-energy"
                   >
-                    {c.icon}
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block font-display text-lg leading-tight font-bold">
-                      {c.label}
-                    </span>
-                  </span>
-                  <span className="shrink-0 transition-transform duration-300 group-hover:translate-x-1">
-                    <AnimatedIcon icon="arrow-right" size={18} playOnView={false} />
-                  </span>
-                </IconHoverGroup>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </div>
-
-      {/* Name, sections, back to top */}
-      <div className="relative border-t border-paper/10">
-        <div className="mx-auto flex max-w-[1200px] flex-col gap-6 px-5 py-8 sm:px-8 md:flex-row md:items-center md:justify-between md:px-16">
-          <div className="flex items-center gap-3">
-            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-paper font-display text-sm font-bold text-ink">
-              K<span className="ml-px h-1.5 w-1.5 rounded-full bg-energy" />
-            </span>
-            <span>
-              <span className="block font-display text-base font-bold">{site.name}</span>
-              <span className="block font-body text-sm text-paper/55">{site.location}</span>
-            </span>
-          </div>
-
-          <nav aria-label="Footer">
-            <ul className="flex flex-wrap gap-x-6 gap-y-3 font-body text-sm text-paper/70">
-              {navSections.map((s) => (
-                <li key={s.id}>
-                  <a href={`#${s.id}`} className="transition-colors hover:text-energy">
-                    {s.navLabel}
+                    <BrandMark d={s.d} />
+                    {s.label}
                   </a>
                 </li>
               ))}
             </ul>
-          </nav>
-
-          <BackToTop />
+          </div>
         </div>
-      </div>
 
-      <div className="relative border-t border-paper/10">
-        <div className="mx-auto flex max-w-[1200px] flex-col gap-2 px-5 py-6 font-body text-xs text-paper/45 sm:px-8 md:flex-row md:items-start md:justify-between md:px-16">
-          <span>
-            © {year} {site.name}
-          </span>
-          <span className="max-w-xl md:text-right">
-            Built with Next.js, caffeine, Stack Overflow tabs I definitely closed, and an
-            unreasonable amount of cricket in the background.
-            <span className="mt-1 block text-paper/30">
-              No models were overfit during the making of this portfolio.
-            </span>
-          </span>
+        <div className="mt-20 flex flex-col gap-5 border-t border-paper/10 pt-7 font-body text-sm text-paper/50 md:mt-28 md:flex-row md:items-center md:justify-between">
+          <p>
+            © {year} {site.name} · {site.location}
+          </p>
+          <nav aria-label="Footer">
+            <ul className="flex flex-wrap gap-x-6 gap-y-2">
+              {navSections.filter((s) => s.id !== "contact").map((s) => (
+                <li key={s.id}>
+                  <a href={`/#${s.id}`} className="transition-colors hover:text-paper">
+                    {s.navLabel}
+                  </a>
+                </li>
+              ))}
+              <li>
+                <a href="/works" className="transition-colors hover:text-paper">
+                  All works
+                </a>
+              </li>
+            </ul>
+          </nav>
+          <BackToTop />
         </div>
       </div>
     </footer>
