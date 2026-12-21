@@ -1,13 +1,13 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { AnimatedIcon, type IconName } from "@/components/icons/AnimatedIcon";
+import { ConceptIcon, type ConceptIconName } from "@/components/icons/ConceptIcon";
 
-const STAGES: { label: string; icon: IconName }[] = [
+const STAGES: { label: string; icon: ConceptIconName }[] = [
   { label: "Student", icon: "user" },
   { label: "Learner", icon: "book-open" },
   { label: "Teaching Assistant", icon: "graduation-cap" },
-  { label: "Mentor", icon: "users" },
+  { label: "Mentor", icon: "presentation-board" },
 ];
 
 /** The journey as one continuous track: a line runs through every stage (including Teaching Assistant →… */
@@ -44,7 +44,7 @@ export function LearningArc() {
                 : "relative z-10 flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-pitch text-paper ring-4 ring-cream"
             }
           >
-            <AnimatedIcon icon={stage.icon} size={18} />
+            <ConceptIcon name={stage.icon} size={20} />
           </motion.span>
           <span className="font-body text-base font-semibold text-ink">
             {stage.label}

@@ -11,9 +11,9 @@ export function CricketDoodles({ className }: { className?: string }) {
         className,
       )}
     >
-      <div className="absolute -top-32 -left-40 h-[520px] w-[520px] rounded-full bg-sky opacity-70 blur-3xl" />
-      <div className="absolute top-[22%] -right-40 h-[460px] w-[460px] rounded-full bg-blush opacity-70 blur-3xl" />
-      <div className="absolute bottom-[14%] left-[18%] h-[380px] w-[520px] rounded-full bg-energy/20 blur-3xl" />
+      <div className="absolute -top-48 -left-56 h-[680px] w-[680px] bg-[radial-gradient(closest-side,var(--color-sky)_35%,transparent)] opacity-70" />
+      <div className="absolute top-[calc(22%-70px)] -right-[230px] h-[600px] w-[600px] bg-[radial-gradient(closest-side,var(--color-blush)_35%,transparent)] opacity-70" />
+      <div className="absolute bottom-[calc(14%-70px)] left-[calc(18%-70px)] h-[520px] w-[660px] bg-[radial-gradient(closest-side,color-mix(in_oklab,var(--color-energy)_20%,transparent)_30%,transparent)]" />
     </div>
   );
 }

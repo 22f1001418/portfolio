@@ -130,7 +130,8 @@ export function AnimatedIcon({
   icon,
   size = 20,
   className,
-  playOnView = true,
+  // Off by default: icons that play as they scroll into view cost frames exactly while the page is moving.
+  playOnView = false,
   active,
 }: {
   icon: IconName;

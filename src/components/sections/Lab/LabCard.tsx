@@ -17,7 +17,7 @@ export function LabCard({ entry, onOpen }: { entry: LabEntry; onOpen: (opener: H
   return (
     <article className="group relative flex h-full flex-col">
       <div className="relative aspect-golden shrink-0 overflow-hidden rounded-3xl bg-[linear-gradient(160deg,var(--color-sky),#cfdef8)] px-4 pt-4">
-        <div className="relative h-full overflow-hidden rounded-t-xl bg-mist shadow-[0_18px_40px_-22px_rgba(13,23,48,0.45)] ring-1 ring-ink/10">
+        <div className="relative h-full overflow-hidden rounded-t-xl bg-mist shadow-[0_6px_16px_-8px_rgba(13,23,48,0.3)] ring-1 ring-ink/10">
           <LabScreen entry={entry} sizes="(min-width: 1024px) 350px, (min-width: 640px) 45vw, 90vw" />
         </div>
       </div>

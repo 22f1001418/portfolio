@@ -191,8 +191,9 @@ export function ScoreboardProgress() {
                 : "border-paper/10 shadow-[0_6px_24px_rgba(13,23,48,0.25)]")
             }
           >
+            {/* Pulses as it arrives, then rests: left running, this dot alone kept phones busy on every frame. */}
             <span className="relative flex h-2 w-2">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-ball opacity-70" />
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full [animation-iteration-count:4] bg-ball opacity-70" />
               <span className="relative inline-flex h-2 w-2 rounded-full bg-ball" />
             </span>
             <span className="font-pixel text-lg leading-none tabular-nums">
@@ -205,8 +206,8 @@ export function ScoreboardProgress() {
             {/* The innings so far, as a hairline along the bottom edge. */}
             <span className="absolute inset-x-0 bottom-0 h-[2px] bg-paper/10">
               <span
-                className="block h-full bg-energy transition-[width] duration-150 ease-out"
-                style={{ width: `${progress * 100}%` }}
+                className="block h-full origin-left bg-energy transition-transform duration-150 ease-out"
+                style={{ transform: `scaleX(${progress})` }}
               />
             </span>
           </motion.div>

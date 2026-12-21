@@ -57,7 +57,7 @@ const THEMES = {
     back: "linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.008) 60%)",
     backEdge: "rgba(255,255,255,.07)",
     front:
-      "linear-gradient(160deg,rgba(255,255,255,.09),rgba(255,255,255,.015) 55%),rgba(12,12,12,.78)",
+      "linear-gradient(160deg,rgba(255,255,255,.09),rgba(255,255,255,.015) 55%),rgba(12,12,12,.95)",
     frontEdge: ["rgba(255,255,255,.38)", "rgba(255,255,255,.1)", "rgba(255,255,255,0)"],
     glow: "rgba(255,255,255,.10)",
     pillBg: "rgba(0,0,0,.55)",
@@ -75,7 +75,7 @@ const THEMES = {
     back: "linear-gradient(180deg,rgba(0,0,0,.05),rgba(0,0,0,.015) 60%)",
     backEdge: "rgba(0,0,0,.08)",
     front:
-      "linear-gradient(160deg,rgba(255,255,255,.95),rgba(255,255,255,.55) 55%),rgba(240,240,238,.7)",
+      "linear-gradient(160deg,rgba(255,255,255,.95),rgba(255,255,255,.55) 55%),rgba(240,240,238,.95)",
     frontEdge: ["rgba(255,255,255,1)", "rgba(0,0,0,.06)", "rgba(0,0,0,.04)"],
     glow: "rgba(60,44,255,.10)",
     pillBg: "rgba(255,255,255,.8)",
@@ -94,7 +94,7 @@ const THEMES = {
     back: "linear-gradient(180deg,rgba(11,58,142,.16),rgba(11,58,142,.05) 70%)",
     backEdge: "rgba(11,58,142,.18)",
     front:
-      "linear-gradient(160deg,rgba(255,255,255,.96),rgba(255,255,255,.6) 55%),rgba(244,238,226,.75)",
+      "linear-gradient(160deg,rgba(255,255,255,.96),rgba(255,255,255,.6) 55%),rgba(244,238,226,.95)",
     frontEdge: ["rgba(255,255,255,1)", "rgba(13,23,48,.08)", "rgba(13,23,48,.05)"],
     glow: "rgba(255,143,31,.16)",
     pillBg: "rgba(255,255,255,.85)",
@@ -135,7 +135,7 @@ function Tile({ icon, ring, shadow }: { icon: FolderIcon; ring: string; shadow: 
       className="grid h-full w-full place-items-center overflow-hidden rounded-[inherit]"
       style={{
         background: icon.src ? undefined : (icon.background ?? "#ffffff"),
-        boxShadow: `0 18px 40px ${shadow}, 0 0 0 1px ${ring}`,
+        boxShadow: `0 6px 14px ${shadow}, 0 0 0 1px ${ring}`,
       }}
     >
       {icon.src ? (
@@ -241,7 +241,7 @@ export function IconFolder({
     >
       {/* soft glow behind the folder */}
       <div
-        className="pointer-events-none absolute top-6 right-[14%] left-[14%] -z-10 h-[140px] rounded-full opacity-70 blur-[22px]"
+        className="pointer-events-none absolute top-6 right-[14%] left-[14%] -z-10 h-[140px] rounded-full opacity-70"
         style={{ background: `radial-gradient(closest-side, ${t.glow}, transparent)` }}
       />
 
@@ -325,10 +325,10 @@ export function IconFolder({
         })}
       </div>
 
-      {/* glass front pocket */}
+      {/* Front pocket. Nearly opaque instead of real frosted glass: blurring what is behind seven folders made the page stutter. */}
       <div
         ref={frontRef}
-        className={`relative flex-1 overflow-hidden backdrop-blur-[18px] backdrop-saturate-150 ${sm ? "pb-3" : "pb-5"}`}
+        className={`relative flex-1 overflow-hidden ${sm ? "pb-3" : "pb-5"}`}
         style={{
           background: t.front,
           clipPath: frontD ? `path('${frontD}')` : undefined,

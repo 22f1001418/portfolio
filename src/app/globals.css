@@ -82,15 +82,157 @@ body {
   }
 }
 
-/* Page loader: hides itself if scripts never run, and never shows for reduced motion. */
-.km-loader {
-  animation: km-loader-failsafe 0.3s ease 6s forwards;
+/* Slow float for the hero tags and background icons. Transform only, so the graphics chip runs it on its own. */
+@keyframes drift {
+  50% {
+    transform: translateY(var(--drift-y, -6px)) rotate(var(--drift-rot, 0deg));
+  }
 }
-@keyframes km-loader-failsafe {
+.drift {
+  animation: drift var(--drift-time, 6s) ease-in-out infinite;
+}
+/* One piece of confetti, out to where Confetti.tsx sends it. */
+@keyframes confetti {
+  50% {
+    opacity: 1;
+  }
   to {
     opacity: 0;
+    transform: var(--to);
+  }
+}
+.confetti {
+  animation: confetti 1.5s cubic-bezier(0.15, 0.6, 0.4, 1) both;
+}
+/* Set by PauseOffscreen while its box is out of view. */
+[data-offscreen] *,
+[data-offscreen] {
+  animation-play-state: paused !important;
+}
+
+/* Page loader. Plain CSS on transform and opacity: it starts with the first paint and lifts on its own clock, so a slow
+   phone never waits for scripts, and it stays smooth while the page sets itself up behind it. */
+.km-loader {
+  --lift-at: 2s;
+  background: linear-gradient(to bottom, #16409a, var(--color-pitch) 45%, var(--color-ink));
+  animation:
+    km-lift 0.85s cubic-bezier(0.76, 0, 0.24, 1) var(--lift-at) forwards,
+    km-hide 1ms linear calc(var(--lift-at) + 0.85s) forwards;
+}
+.km-loader::after {
+  /* The curved trailing edge as it lifts. */
+  content: "";
+  position: absolute;
+  inset: calc(100% - 1px) 0 auto;
+  height: 14vh;
+  border-radius: 0 0 50% 50% / 0 0 100% 100%;
+  background: var(--color-ink);
+  transform: scaleY(0);
+  transform-origin: top;
+  animation: km-edge 0.45s ease-out var(--lift-at) forwards;
+}
+@keyframes km-lift {
+  to {
+    transform: translateY(calc(-100% - 14vh));
+  }
+}
+@keyframes km-edge {
+  to {
+    transform: scaleY(1);
+  }
+}
+@keyframes km-hide {
+  to {
     visibility: hidden;
     pointer-events: none;
+  }
+}
+/* Up from behind an edge: the K, the name, the role. */
+@keyframes km-rise {
+  from {
+    transform: translateY(110%);
+  }
+}
+/* The delivery: across, bouncing and spinning are three nested layers, so each keeps its own easing. */
+@keyframes km-across {
+  from {
+    transform: translateX(-62vw);
+  }
+}
+@keyframes km-bounce {
+  0% {
+    transform: translateY(-38vh);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6);
+  }
+  40% {
+    transform: translateY(0);
+    animation-timing-function: cubic-bezier(0.1, 0.5, 0.5, 1);
+  }
+  60% {
+    transform: translateY(-92px);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6);
+  }
+  79% {
+    transform: translateY(0);
+    animation-timing-function: cubic-bezier(0.1, 0.5, 0.5, 1);
+  }
+  89% {
+    transform: translateY(-22px);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6);
+  }
+  100% {
+    transform: translateY(0);
+  }
+}
+@keyframes km-spin {
+  from {
+    transform: rotate(-900deg);
+  }
+}
+/* Its shadow tightens each time the ball comes down. */
+@keyframes km-shadow {
+  0% {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  40%,
+  79%,
+  100% {
+    opacity: 0.45;
+    transform: scale(1);
+  }
+  60% {
+    opacity: 0.16;
+    transform: scale(0.55);
+  }
+  89% {
+    opacity: 0.35;
+    transform: scale(0.85);
+  }
+}
+/* Landed: the ball shrinks into the saffron dot, and a ring goes out from it. */
+@keyframes km-settle {
+  to {
+    transform: scale(0.39);
+    opacity: 0;
+  }
+}
+@keyframes km-dot {
+  from {
+    transform: scale(0);
+  }
+  60% {
+    transform: scale(1.25);
+  }
+}
+@keyframes km-ring {
+  from {
+    transform: scale(1);
+    opacity: 0.6;
+  }
+  to {
+    transform: scale(5);
+    opacity: 0;
   }
 }
 @media (prefers-reduced-motion: reduce) {

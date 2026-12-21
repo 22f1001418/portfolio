@@ -1,164 +1,128 @@
 "use client";
 
-import { AnimatePresence, motion } from "framer-motion";
 import { useLenis } from "lenis/react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { LeatherBall } from "@/components/icons/LeatherBall";
 import { site } from "@/content/site";
 
 /**
- * First ball: a big "K" is on screen, the ball is bowled in, bounces twice and
- * settles beside it — turning into the saffron dot of the K. mark. Then the page lifts.
+ * First ball: a big "K" comes up, the ball is bowled in, bounces twice and settles beside it as the saffron
+ * dot of the K. mark. Then the page lifts. All of the motion, the lift included, is CSS (globals.css, "Page loader");
+ * this only lets a click or key skip ahead, holds the scroll meanwhile, and clears up afterwards.
  */
-const FLIGHT_S = 1.0;
-const LAND_MS = 1100;
-const LIFT_MS = 1950;
-const SOFT = [0.22, 1, 0.36, 1] as const;
 const BALL = 56;
 const DOT = 22;
+/** The parts of the exit, moved forward together when it is skipped. */
+const EXIT = ["km-lift", "km-edge", "km-hide"];
 
-type Phase = "bowl" | "landed" | "lift";
+/** `animation` shorthand: name, duration, delay. Every part holds its start until its turn and its end after it. */
+const play = (name: string, seconds: number, delay = 0, easing = "cubic-bezier(0.22, 1, 0.36, 1)"): CSSProperties => ({
+  animation: `${name} ${seconds}s ${easing} ${delay}s both`,
+});
+
+const exitOf = (root: HTMLElement | null) =>
+  (root?.getAnimations({ subtree: true }) ?? []).filter(
+    (a): a is CSSAnimation => a instanceof CSSAnimation && EXIT.includes(a.animationName),
+  );
+
+/** Milliseconds until it lifts; zero or less once it has. */
+function untilLift(root: HTMLElement | null) {
+  const lift = exitOf(root).find((a) => a.animationName === "km-lift");
+  return lift ? Number(lift.effect?.getTiming().delay ?? 0) - Number(lift.currentTime ?? 0) : 0;
+}
+
+function skipToLift(root: HTMLElement | null) {
+  const ahead = untilLift(root);
+  if (ahead <= 0) return;
+  for (const a of exitOf(root)) a.currentTime = Number(a.currentTime ?? 0) + ahead;
+}
 
 export function Loader() {
-  const [phase, setPhase] = useState<Phase>("bowl");
   const [gone, setGone] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
   const lenis = useLenis();
 
+  // It may already have finished by the time this runs, so follow the animations themselves rather than a clock.
   useEffect(() => {
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const timers = [
-      setTimeout(() => setPhase("landed"), reduced ? 0 : LAND_MS),
-      setTimeout(() => setPhase("lift"), reduced ? 0 : LIFT_MS),
-    ];
-    const skip = () => setPhase("lift");
+    let live = true;
+    const skip = () => skipToLift(rootRef.current);
+    Promise.allSettled(exitOf(rootRef.current).map((a) => a.finished)).then(() => live && setGone(true));
     window.addEventListener("keydown", skip, { once: true });
     return () => {
-      timers.forEach(clearTimeout);
+      live = false;
       window.removeEventListener("keydown", skip);
     };
   }, []);
 
   useEffect(() => {
-    if (!lenis) return;
-    if (phase === "lift" || gone) lenis.start();
-    else lenis.stop();
-  }, [lenis, phase, gone]);
+    if (!lenis || gone) return;
+    const wait = untilLift(rootRef.current);
+    if (wait <= 0) return;
+    lenis.stop();
+    const t = setTimeout(() => lenis.start(), wait);
+    return () => {
+      clearTimeout(t);
+      lenis.start();
+    };
+  }, [lenis, gone]);
 
-  const landed = phase !== "bowl";
+  if (gone) return null;
 
   return (
-    <>
-      <noscript>
-        <style>{`.km-loader{display:none}`}</style>
-      </noscript>
-      <AnimatePresence onExitComplete={() => setGone(true)}>
-        {phase !== "lift" && !gone && (
-          <motion.div
-            key="loader"
-            aria-hidden="true"
-            onClick={() => setPhase("lift")}
-            exit={{
-              y: "-100%",
-              borderBottomLeftRadius: "50% 14%",
-              borderBottomRightRadius: "50% 14%",
-              transition: { duration: 0.9, ease: [0.65, 0, 0.35, 1] },
-            }}
-            className="km-loader fixed inset-0 z-[300] flex items-center justify-center overflow-hidden bg-[radial-gradient(circle_at_50%_42%,#16409a,var(--color-pitch)_42%,var(--color-ink))] text-paper"
-          >
-            <div className="flex flex-col items-center">
-              {/* The mark: K, then the slot the ball lands in */}
-              <div className="relative flex items-end">
-                <motion.span
-                  initial={{ opacity: 0, y: 18, filter: "blur(8px)" }}
-                  animate={
-                    landed
-                      ? { opacity: 1, y: 0, filter: "blur(0px)", scaleY: [1, 0.96, 1], scaleX: [1, 1.02, 1] }
-                      : { opacity: 1, y: 0, filter: "blur(0px)" }
-                  }
-                  transition={{ duration: landed ? 0.45 : 0.6, ease: SOFT }}
-                  style={{ transformOrigin: "50% 100%" }}
-                  className="font-display text-[clamp(7rem,22vw,11rem)] leading-[0.8] font-bold tracking-tighter"
-                >
-                  K
-                </motion.span>
+      <div
+        ref={rootRef}
+        aria-hidden="true"
+        onClick={() => skipToLift(rootRef.current)}
+        className="km-loader fixed inset-0 z-[300] flex items-center justify-center text-paper"
+      >
+        {/* Keeps the ball's run-up from widening the page; the curved edge outside it still shows. */}
+        <div className="absolute inset-0 flex flex-col items-center justify-center overflow-hidden">
+          <div className="relative flex items-end">
+            <span className="block overflow-hidden pt-[0.06em] pr-[0.04em] font-display text-[clamp(7rem,22vw,11rem)] leading-[0.8] font-bold tracking-tighter">
+              <span className="block" style={play("km-rise", 0.7)}>
+                K
+              </span>
+            </span>
 
-                <span
-                  className="relative mb-[0.35rem] ml-2 block shrink-0"
-                  style={{ width: DOT, height: DOT }}
-                >
-                  {/* Saffron dot, revealed as the ball settles into it */}
-                  <motion.span
-                    initial={{ scale: 0 }}
-                    animate={{ scale: landed ? 1 : 0 }}
-                    transition={{ type: "spring", stiffness: 300, damping: 18, delay: landed ? 0.18 : 0 }}
-                    className="absolute inset-0 rounded-full bg-energy"
-                  />
-                  {landed && (
-                    <motion.span
-                      initial={{ scale: 1, opacity: 0.55 }}
-                      animate={{ scale: 4.5, opacity: 0 }}
-                      transition={{ duration: 0.9, delay: 0.1, ease: SOFT }}
-                      className="absolute inset-0 rounded-full border-[1.5px] border-energy"
+            {/* The slot the ball lands in */}
+            <span className="relative mb-[0.35rem] ml-1 block shrink-0" style={{ width: DOT, height: DOT }}>
+              <span className="absolute inset-0 rounded-full bg-energy" style={play("km-dot", 0.5, 1.22)} />
+              <span
+                className="absolute inset-0 rounded-full border-[1.5px] border-energy opacity-0"
+                style={{ ...play("km-ring", 0.5, 1.25), animationFillMode: "forwards" }}
+              />
+
+              <span className="absolute" style={{ width: BALL, height: BALL, left: (DOT - BALL) / 2, top: DOT - BALL }}>
+                <span className="block h-full w-full" style={play("km-across", 1.1, 0.15, "cubic-bezier(0.25, 0.6, 0.35, 1)")}>
+                  <span className="block h-full w-full origin-bottom" style={play("km-settle", 0.35, 1.22, "ease-out")}>
+                    <span
+                      className="absolute inset-x-1 -bottom-1.5 h-2 rounded-[50%] bg-ink"
+                      style={play("km-shadow", 1.1, 0.15, "linear")}
                     />
-                  )}
-
-                  {/* The ball: bowled from the left, two bounces, then it becomes the dot */}
-                  <motion.span
-                    initial={{ x: "-70vw", y: -240, rotate: 0, scale: 1, opacity: 1 }}
-                    animate={
-                      landed
-                        ? { x: "0vw", y: 0, rotate: 900, scale: DOT / BALL, opacity: 0 }
-                        : { x: "0vw", y: [-240, 0, -84, 0, -20, 0], rotate: 900 }
-                    }
-                    transition={
-                      landed
-                        ? {
-                            scale: { duration: 0.45, ease: SOFT },
-                            opacity: { duration: 0.3, delay: 0.15, ease: "easeOut" },
-                          }
-                        : {
-                            delay: 0.1,
-                            x: { duration: FLIGHT_S, ease: [0.25, 0.65, 0.35, 1] },
-                            rotate: { duration: FLIGHT_S, ease: [0.25, 0.65, 0.35, 1] },
-                            y: {
-                              duration: FLIGHT_S,
-                              times: [0, 0.42, 0.64, 0.82, 0.92, 1],
-                              ease: ["easeIn", "easeOut", "easeIn", "easeOut", "easeIn"],
-                            },
-                          }
-                    }
-                    className="absolute block"
-                    style={{
-                      width: BALL,
-                      height: BALL,
-                      left: (DOT - BALL) / 2,
-                      top: (DOT - BALL) / 2,
-                    }}
-                  >
-                    <span className="block [filter:drop-shadow(0_10px_14px_rgba(0,0,0,0.35))]">
-                      <LeatherBall size={BALL} />
+                    <span className="block h-full w-full" style={play("km-bounce", 1.1, 0.15, "linear")}>
+                      <span className="block" style={play("km-spin", 1.1, 0.15, "cubic-bezier(0.25, 0.6, 0.35, 1)")}>
+                        <LeatherBall size={BALL} />
+                      </span>
                     </span>
-                  </motion.span>
+                  </span>
                 </span>
-              </div>
+              </span>
+            </span>
+          </div>
 
-              <motion.div
-                initial={{ opacity: 0, y: 10, filter: "blur(6px)" }}
-                animate={landed ? { opacity: 1, y: 0, filter: "blur(0px)" } : {}}
-                transition={{ duration: 0.6, delay: 0.25, ease: SOFT }}
-                className="mt-8 text-center"
-              >
-                <p className="font-display text-xl font-bold tracking-tight sm:text-2xl">
-                  {site.name}
-                </p>
-                <p className="mt-2 font-mono text-meta text-paper/70">
-                  {site.rotatingWords[0]}
-                </p>
-              </motion.div>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </>
+          <div className="mt-f34 text-center">
+            <p className="overflow-hidden pb-1 font-display text-2xl font-semibold tracking-[-0.03em]">
+              <span className="block" style={play("km-rise", 0.6, 0.95)}>
+                {site.name}
+              </span>
+            </p>
+            <p className="mt-1 overflow-hidden font-mono text-meta text-paper/70">
+              <span className="block" style={play("km-rise", 0.6, 1.1)}>
+                {site.rotatingWords[0]}
+              </span>
+            </p>
+          </div>
+        </div>
+      </div>
   );
 }
