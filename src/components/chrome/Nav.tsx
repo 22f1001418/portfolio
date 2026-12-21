@@ -2,6 +2,7 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import { useLenis } from "lenis/react";
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatedIcon, type IconName } from "@/components/icons/AnimatedIcon";
 import { Menu } from "@/components/animate-ui/icons/menu";
@@ -44,6 +45,7 @@ export function Nav() {
   const { w: W, h: H } = usePanelSize(open);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const lenis = useLenis();
+  const router = useRouter();
 
   const close = useCallback((returnFocus = true) => {
     setOpen(false);
@@ -101,7 +103,11 @@ export function Nav() {
   const go = (id: string) => {
     close(false);
     const target = document.getElementById(id);
-    if (!target) return;
+    // Off the home page (e.g. /works) the sections aren't here: go home to them.
+    if (!target) {
+      router.push(`/#${id}`);
+      return;
+    }
     if (lenis) lenis.scrollTo(target, { offset: -24, duration: 1.4 });
     else target.scrollIntoView({ behavior: "smooth" });
     history.replaceState(null, "", `#${id}`);
@@ -128,6 +134,11 @@ export function Nav() {
         href="#hero"
         aria-label={`${site.name} — back to top`}
         onClick={(e) => {
+          if (window.location.pathname !== "/") {
+            e.preventDefault();
+            router.push("/");
+            return;
+          }
           e.preventDefault();
           close(false);
           if (lenis) lenis.scrollTo(0, { duration: 1.2 });

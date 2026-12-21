@@ -155,7 +155,7 @@ export function AnimatedIcon({
 }
 
 /** A card, link or button whose icons all animate when any part of it is hovered. */
-type GroupTag = "div" | "article" | "a" | "li";
+type GroupTag = "div" | "article" | "a" | "li" | "button";
 
 export function IconHoverGroup({
   as: Tag = "div",
@@ -167,6 +167,7 @@ export function IconHoverGroup({
   href?: string;
   target?: string;
   rel?: string;
+  type?: "button";
 } & Omit<React.HTMLAttributes<HTMLElement>, "children">) {
   return (
     <AnimateIcon animateOnHover asChild>

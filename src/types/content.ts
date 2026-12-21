@@ -66,4 +66,31 @@ export interface LabEntry {
   href?: string;
   /** Screenshot of the running project, from /public. */
   preview?: { src: string; width: number; height: number };
+  /** Opens this project's detail view (content/projects.ts). */
+  slug?: string;
+}
+
+export type ProjectCategory = "ml" | "ai" | "teaching" | "product" | "analytics";
+
+export interface Project {
+  slug: string;
+  title: string;
+  /** One sentence: what it is. Shown under the title in the detail view. */
+  tagline: string;
+  category: ProjectCategory;
+  /** Whose project it was. */
+  kind: "Personal" | "Teaching" | "Academic" | "Coursework" | "Client";
+  year: string;
+  icon: import("@/components/icons/AnimatedIcon").IconName;
+  repo?: string;
+  live?: string;
+  preview?: { src: string; width: number; height: number };
+  overview: string[];
+  /** The "how it works" diagram, left to right. */
+  flow: { label: string; detail: string }[];
+  built: string[];
+  decisions?: { title: string; body: string }[];
+  /** toolLogos keys where a logo exists, otherwise plain names. */
+  stack: string[];
+  stats?: { value: string; label: string }[];
 }
