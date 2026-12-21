@@ -6,6 +6,7 @@ import { X } from "@/components/animate-ui/icons/x";
 import { AnimatedIcon, IconHoverGroup } from "@/components/icons/AnimatedIcon";
 import { LabScreen } from "@/components/sections/Lab/LabCard";
 import { cn } from "@/lib/cn";
+import { CLOSE, OPEN } from "@/lib/openMotion";
 import { useModalFocus } from "@/lib/useModalFocus";
 import type { LabEntry } from "@/types/content";
 
@@ -48,16 +49,16 @@ export function LabDrawer({
         onClick={onClose}
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
-        transition={{ duration: 0.35 }}
-        className="absolute inset-0 bg-ink/45 backdrop-blur-[3px]"
+        exit={{ opacity: 0, transition: CLOSE }}
+        transition={OPEN}
+        className="absolute inset-0 bg-ink/55"
       />
 
       <motion.div
         initial={{ transform: "translateY(100%)" }}
         animate={{ transform: "translateY(0%)" }}
-        exit={{ transform: "translateY(100%)", transition: { duration: 0.26, ease: [0.4, 0, 1, 1] } }}
-        transition={{ duration: 0.45, ease: EASE }}
+        exit={{ transform: "translateY(100%)", transition: CLOSE }}
+        transition={OPEN}
         className="relative w-full max-w-[1000px]"
       >
       <motion.div
@@ -121,7 +122,7 @@ export function LabDrawer({
               className="grid items-center gap-f21 md:grid-cols-[minmax(0,1.618fr)_minmax(0,1fr)] md:gap-f34"
             >
               <div className="relative aspect-golden overflow-hidden rounded-2xl bg-mist ring-1 ring-ink/10">
-                <LabScreen entry={entry} sizes="(min-width: 768px) 560px, 92vw" />
+                <LabScreen entry={entry} sizes="(min-width: 768px) 560px, 92vw" eager />
               </div>
 
               <div aria-live="polite">

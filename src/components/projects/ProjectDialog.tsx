@@ -1,6 +1,6 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { motion, useDragControls } from "framer-motion";
 import { startTransition, useEffect, useRef, useState, type CSSProperties } from "react";
 import { AnimatedIcon, IconHoverGroup } from "@/components/icons/AnimatedIcon";
 import { ConceptIcon } from "@/components/icons/ConceptIcon";
@@ -8,13 +8,15 @@ import { X } from "@/components/animate-ui/icons/x";
 import { CARD_RADIUS } from "@/components/projects/projectStyle";
 import { ProjectMedia } from "@/components/projects/ProjectMedia";
 import { ProjectMeta } from "@/components/projects/ProjectMeta";
+import { useSheetMotion } from "@/components/projects/useSheetMotion";
 import { projectCategories } from "@/content/projects";
 import { toolLogos, type ToolLogoName } from "@/content/toolLogos";
 import { cn } from "@/lib/cn";
+import { CLOSE, OPEN } from "@/lib/openMotion";
+import { useMediaQuery } from "@/lib/useMediaQuery";
 import { useModalFocus } from "@/lib/useModalFocus";
 import type { Project } from "@/types/content";
 
-const EASE = [0.22, 1, 0.36, 1] as const;
 function StackChip({ name }: { name: string }) {
   const logo = (toolLogos as Record<string, (typeof toolLogos)[ToolLogoName]>)[name];
   const label = logo ? logo.title : name;
@@ -84,14 +86,16 @@ function FlowTrack({ flow }: { flow: Project["flow"] }) {
 /** One project, in full: grows out of its card with the same picture beside its name, then the write-up beneath. */
 export function ProjectDialog({
   project,
-  morph,
+  opener,
   onClose,
 }: {
   project: Project;
-  morph: boolean;
+  opener: HTMLElement | null;
   onClose: () => void;
 }) {
+  const frameRef = useRef<HTMLDivElement>(null);
   const sheetRef = useRef<HTMLDivElement>(null);
+  const drag = useDragControls();
   const closeRef = useRef<HTMLButtonElement>(null);
   const [scrolled, setScrolled] = useState(false);
   const titleId = `project-${project.slug}-title`;
@@ -99,49 +103,60 @@ export function ProjectDialog({
 
   useModalFocus(sheetRef, closeRef, onClose);
 
-  // Phones: the header opens at once and the write-up below it follows, so a tap is answered straight away.
-  const [full, setFull] = useState(morph);
-  useEffect(() => {
-    if (full) return;
-    const t = setTimeout(() => startTransition(() => setFull(true)), 60);
-    return () => clearTimeout(t);
-  }, [full]);
+  // A pop-up with a mouse and room for one; otherwise the same bottom drawer the labs use.
+  const popup = useMediaQuery("(pointer: fine) and (min-width: 640px)");
+  useSheetMotion(frameRef, opener, popup);
 
-  const sheetMotion = morph
-    ? { layoutId: `project-card-${project.slug}` }
-    : {
-        initial: { transform: "translateY(100%)" },
-        animate: { transform: "translateY(0%)" },
-        exit: { transform: "translateY(100%)", transition: { duration: 0.26, ease: [0.4, 0, 1, 1] as const } },
-      };
+  // The drawer's header opens at once, and the write-up below it is built once the movement is over, so it can't interrupt it.
+  const [settled, setSettled] = useState(false);
+  const full = popup || settled;
+  useEffect(() => {
+    const t = setTimeout(() => startTransition(() => setSettled(true)), OPEN.duration * 1000 + 20);
+    return () => clearTimeout(t);
+  }, []);
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-end justify-center sm:items-center sm:p-6">
+    <div className={cn("fixed inset-0 z-[100] flex justify-center", popup ? "items-center p-6" : "items-end")}>
       <motion.div
         aria-hidden="true"
         onClick={onClose}
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
-        transition={{ duration: 0.3 }}
-        className="absolute inset-0 bg-ink/45 backdrop-blur-[3px]"
+        exit={{ opacity: 0, transition: CLOSE }}
+        transition={OPEN}
+        className="absolute inset-0 bg-ink/55"
       />
 
+      <div ref={frameRef} className={cn("relative w-full origin-top-left", popup ? "max-w-[1040px]" : "max-w-[1000px]")}>
       <motion.div
         ref={sheetRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        {...sheetMotion}
-        transition={{ duration: morph ? 0.55 : 0.42, ease: EASE }}
-        style={{ borderRadius: CARD_RADIUS } as CSSProperties}
+        drag={popup ? false : "y"}
+        dragControls={drag}
+        dragListener={false}
+        dragConstraints={{ top: 0, bottom: 0 }}
+        dragElastic={{ top: 0, bottom: 0.7 }}
+        onDragEnd={(_, info) => {
+          if (info.offset.y > 110 || info.velocity.y > 600) onClose();
+        }}
+        style={{ borderRadius: popup ? CARD_RADIUS : `${CARD_RADIUS + 4}px ${CARD_RADIUS + 4}px 0 0` }}
         className={cn(
-          "relative flex h-[94dvh] w-full max-w-[1040px] flex-col overflow-hidden shadow-[0_40px_120px_-30px_rgba(13,23,48,0.6)] sm:h-auto sm:max-h-[90dvh]",
-          // Phones: a sheet from the bottom edge, square at the bottom.
-          "max-sm:!rounded-b-none",
-          "bg-paper text-ink",
+          "relative flex flex-col overflow-hidden bg-paper text-ink",
+          popup
+            ? "max-h-[90dvh] shadow-[0_40px_120px_-30px_rgba(13,23,48,0.6)]"
+            : "h-[92dvh] shadow-[0_-30px_80px_-30px_rgba(13,23,48,0.5)]",
         )}
       >
+        {popup ? null : (
+          <div
+            onPointerDown={(e) => drag.start(e)}
+            className="flex shrink-0 cursor-grab touch-none justify-center pt-3 pb-2 active:cursor-grabbing"
+          >
+            <span aria-hidden="true" className="h-1.5 w-12 rounded-full bg-ink/15" />
+          </div>
+        )}
         <button
           ref={closeRef}
           type="button"
@@ -167,16 +182,11 @@ export function ProjectDialog({
           data-lenis-prevent
           onScroll={(e) => setScrolled(e.currentTarget.scrollTop > 260)}
           className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
-          <motion.div
-            initial={morph ? { opacity: 0 } : false}
-            animate={{ opacity: 1 }}
-            exit={morph ? { opacity: 0, transition: { duration: 0.12 } } : undefined}
-            transition={{ duration: 0.45, ease: EASE, delay: 0.12 }}
-          >
+          <div>
             {/* Name and picture share the row, 1 : 1.618, with the same picture as the card. */}
             <header className="m-1.5 mb-0 grid gap-f21 md:grid-cols-[minmax(0,1fr)_minmax(0,1.618fr)] md:items-center">
               <div className="group relative aspect-golden overflow-hidden rounded-[18px] md:order-2">
-                <ProjectMedia project={project} sizes="(min-width: 768px) 720px, 110vw" />
+                <ProjectMedia project={project} sizes="(min-width: 768px) 720px, 110vw" eager />
               </div>
 
               <div className="px-f21 pt-2 sm:px-f34 md:pt-0 md:pr-0">
@@ -218,15 +228,15 @@ export function ProjectDialog({
                 </div>
               </div>
             </header>
-          </motion.div>
+          </div>
 
           {/* The write-up */}
           {full ? (
           <motion.div
-            initial={{ opacity: 0, y: 24 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, transition: { duration: 0.12 } }}
-            transition={{ duration: 0.55, ease: EASE, delay: 0.26 }}
+            // With a mouse it is part of the pop-up from the start; on a phone it fades in once that has landed.
+            initial={popup ? false : { opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.2 }}
             className="px-f21 pt-f34 pb-f55 sm:px-[40px]"
           >
             <div className="grid gap-f34 md:grid-cols-[minmax(0,1.618fr)_minmax(0,1fr)] md:gap-f55">
@@ -305,6 +315,7 @@ export function ProjectDialog({
           ) : null}
         </div>
       </motion.div>
+      </div>
     </div>
   );
 }

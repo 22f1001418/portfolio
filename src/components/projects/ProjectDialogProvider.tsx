@@ -7,8 +7,7 @@ import { ProjectDialog } from "@/components/projects/ProjectDialog";
 import { useScrollLock } from "@/lib/useScrollLock";
 
 type OpenOptions = {
-  /** Grow the dialog out of the card that opened it (the card must share layoutId). */
-  morph?: boolean;
+  /** The card it was opened from: the pop-up grows out of it, goes back into it, and hands focus back to it. */
   opener?: HTMLElement | null;
 };
 
@@ -26,7 +25,7 @@ export function useProjectDialog() {
 
 /** Holds which project is open and renders its dialog. The URL hash mirrors it (#pylens), so a project can be linked to. */
 export function ProjectDialogProvider({ children }: { children: ReactNode }) {
-  const [state, setState] = useState<{ slug: string; morph: boolean } | null>(null);
+  const [state, setState] = useState<{ slug: string; opener: HTMLElement | null } | null>(null);
   const openerRef = useRef<HTMLElement | null>(null);
   const prevHashRef = useRef("");
 
@@ -35,7 +34,7 @@ export function ProjectDialogProvider({ children }: { children: ReactNode }) {
     openerRef.current = options.opener ?? null;
     prevHashRef.current = window.location.hash;
     history.replaceState(null, "", `#${slug}`);
-    setState({ slug, morph: options.morph ?? false });
+    setState({ slug, opener: openerRef.current });
   }, []);
 
   const close = useCallback(() => {
@@ -53,7 +52,7 @@ export function ProjectDialogProvider({ children }: { children: ReactNode }) {
       const slug = window.location.hash.slice(1);
       if (slug && projectBySlug(slug)) {
         prevHashRef.current = "";
-        setState({ slug, morph: false });
+        setState({ slug, opener: null });
       } else {
         setState(null);
       }
@@ -76,7 +75,7 @@ export function ProjectDialogProvider({ children }: { children: ReactNode }) {
       {children}
       <AnimatePresence>
         {project && state ? (
-          <ProjectDialog key={project.slug} project={project} morph={state.morph} onClose={close} />
+          <ProjectDialog key={project.slug} project={project} opener={state.opener} onClose={close} />
         ) : null}
       </AnimatePresence>
     </ProjectDialogContext.Provider>

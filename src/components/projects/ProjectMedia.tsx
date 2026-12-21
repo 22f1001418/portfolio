@@ -16,7 +16,7 @@ const SCREEN =
   "absolute top-[11%] left-[7%] overflow-hidden rounded-tl-[10px] shadow-[0_8px_18px_-8px_rgba(13,23,48,0.35)] ring-1 ring-ink/10 transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-x-1.5 group-hover:-translate-y-1.5 motion-reduce:transition-none";
 
 /** A project's picture: a screen set into a soft ground. It shows the real app, or else the project's icon and the steps it runs through. */
-export function ProjectMedia({ project, sizes }: { project: Project; sizes?: string }) {
+export function ProjectMedia({ project, sizes, eager = false }: { project: Project; sizes?: string; eager?: boolean }) {
   return (
     <div className={cn("absolute inset-0", GROUND[project.category])}>
       {project.preview ? (
@@ -24,6 +24,7 @@ export function ProjectMedia({ project, sizes }: { project: Project; sizes?: str
           <Image
             src={project.preview.src}
             alt=""
+            loading={eager ? "eager" : "lazy"}
             width={project.preview.width}
             height={project.preview.height}
             sizes={sizes ?? "(min-width: 1024px) 420px, 85vw"}

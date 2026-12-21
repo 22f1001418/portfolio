@@ -2,9 +2,9 @@ import Image from "next/image";
 import type { LabEntry } from "@/types/content";
 
 /** The lab's own page, or its name on a dark plate when it has none. Fills its frame. */
-export function LabScreen({ entry, sizes }: { entry: LabEntry; sizes: string }) {
+export function LabScreen({ entry, sizes, eager = false }: { entry: LabEntry; sizes: string; eager?: boolean }) {
   return entry.preview ? (
-    <Image src={entry.preview.src} alt="" fill sizes={sizes} className="object-cover object-top" />
+    <Image src={entry.preview.src} alt="" fill sizes={sizes} loading={eager ? "eager" : "lazy"} className="object-cover object-top" />
   ) : (
     <div aria-hidden="true" className="flex h-full items-end bg-ink p-f21">
       <p className="max-w-[9ch] font-pixel text-[1.75rem] leading-[1.05] text-paper">{entry.plate}</p>

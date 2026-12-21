@@ -9,7 +9,8 @@ import { useReducedMotion } from "@/lib/useReducedMotion";
 const DRAG_SLOP = 6;
 
 /**
- * A row of cards that runs to the edge of the screen. Drag it by hand, swipe it sideways, or use the arrows.
+ * A row of cards that runs to the edge of the screen. Drag it by hand, use the arrows, or roll the mouse wheel over it:
+ * the wheel moves it sideways until it reaches an end, then goes back to scrolling the page.
  */
 export function Carousel({
   label,
@@ -102,10 +103,21 @@ export function Carousel({
       frame.current = null;
     };
 
-    // Sideways swipes on a trackpad (or shift + wheel) move the row; keep the page's smooth scroll out of them.
-    // A plain mouse wheel always scrolls the page, so the row never holds you up on the way past.
     const onWheel = (e: WheelEvent) => {
-      if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) e.stopPropagation();
+      // Sideways swipes on a trackpad already scroll the row natively.
+      if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) {
+        e.stopPropagation();
+        return;
+      }
+      const max = el.scrollWidth - el.clientWidth;
+      const dy = e.deltaY * (e.deltaMode === 1 ? 32 : 1);
+      const from = frame.current === null ? el.scrollLeft : target.current;
+      // At an end, the wheel belongs to the page again.
+      if ((dy > 0 && from >= max - 1) || (dy < 0 && from <= 1)) return;
+      e.preventDefault();
+      e.stopPropagation(); // keep Lenis from also moving the page
+      target.current = Math.max(0, Math.min(max, from + dy));
+      glide();
     };
 
     // Touch, trackpad and keyboard scrolling move the row natively: keep the target in step.
@@ -167,7 +179,7 @@ export function Carousel({
     // Images and links would otherwise start the browser's own drag.
     const onDragStart = (e: DragEvent) => e.preventDefault();
 
-    el.addEventListener("wheel", onWheel, { passive: true });
+    el.addEventListener("wheel", onWheel, { passive: false });
     el.addEventListener("scroll", onScroll, { passive: true });
     el.addEventListener("pointerdown", onDown);
     el.addEventListener("dragstart", onDragStart);
