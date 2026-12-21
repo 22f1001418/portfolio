@@ -31,7 +31,7 @@ export function Carousel({
   const frame = useRef<number | null>(null);
   const reduced = useReducedMotion();
   const [edge, setEdge] = useState({ start: true, end: false });
-  const [progress, setProgress] = useState(0);
+  const barRef = useRef<HTMLDivElement>(null);
   const [bleed, setBleed] = useState({ left: 0, right: 0 });
   const [dragging, setDragging] = useState(false);
 
@@ -54,8 +54,11 @@ export function Carousel({
     const el = trackRef.current;
     if (!el) return;
     const max = el.scrollWidth - el.clientWidth;
-    setEdge({ start: el.scrollLeft <= 2, end: el.scrollLeft >= max - 2 });
-    setProgress(max > 0 ? el.scrollLeft / max : 0);
+    const start = el.scrollLeft <= 2;
+    const end = el.scrollLeft >= max - 2;
+    // The bar is moved directly; the row itself is only redrawn on reaching or leaving an end.
+    setEdge((e) => (e.start === start && e.end === end ? e : { start, end }));
+    if (barRef.current) barRef.current.style.transform = `scaleX(${Math.max(0.08, max > 0 ? el.scrollLeft / max : 0)})`;
   }, []);
 
   /** Ease scrollLeft toward the target, one frame at a time. */
@@ -229,16 +232,13 @@ export function Carousel({
                 className="flex h-11 w-11 items-center justify-center rounded-full text-ink ring-1 ring-ink/15 transition-[background-color,color,opacity,box-shadow] duration-300 enabled:hover:bg-ink enabled:hover:text-paper enabled:hover:ring-ink disabled:opacity-30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-energy"
               >
                 <span className={cn("inline-flex", dir === -1 && "rotate-180")}>
-                  <AnimatedIcon icon="arrow-right" size={17} playOnView={false} />
+                  <AnimatedIcon icon="arrow-right" size={17} />
                 </span>
               </button>
             ))}
           </div>
           <div aria-hidden="true" className="hidden h-[3px] w-28 overflow-hidden rounded-full bg-ink/10 sm:block">
-            <div
-              className="h-full origin-left rounded-full bg-energy"
-              style={{ transform: `scaleX(${Math.max(0.08, progress)})` }}
-            />
+            <div ref={barRef} className="h-full origin-left rounded-full bg-energy [transform:scaleX(0.08)]" />
           </div>
         </div>
         {action}

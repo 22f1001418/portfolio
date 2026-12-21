@@ -44,7 +44,7 @@ export function Footer() {
             >
               {site.email}
               <span className="flex h-9 w-9 items-center justify-center rounded-full bg-ink text-energy transition-transform duration-300 group-hover:-rotate-45">
-                <AnimatedIcon icon="arrow-right" size={16} playOnView={false} />
+                <AnimatedIcon icon="arrow-right" size={16} />
               </span>
             </IconHoverGroup>
 

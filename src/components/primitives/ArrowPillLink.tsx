@@ -1,6 +1,6 @@
 "use client";
 
-import { AnimateIcon } from "@animate-ui/react/icons";
+import { AnimateIcon } from "@/components/animate-ui/icon";
 import Link from "next/link";
 import { AnimatedIcon } from "@/components/icons/AnimatedIcon";
 
@@ -15,7 +15,7 @@ export function ArrowPillLink({ href, label, count }: { href: string; label: str
         {label}
         <span className="font-mono text-xs text-paper/65">{count}</span>
         <span className="flex h-7 w-7 items-center justify-center rounded-full bg-energy text-ink">
-          <AnimatedIcon icon="arrow-right" size={14} playOnView={false} />
+          <AnimatedIcon icon="arrow-right" size={14} />
         </span>
       </Link>
     </AnimateIcon>

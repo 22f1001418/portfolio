@@ -44,7 +44,7 @@ export function Hero() {
             className="inline-flex max-w-full items-center gap-3 rounded-full bg-ink px-6 py-3.5 font-body text-[15px] font-semibold text-paper shadow-[4px_4px_0_0_var(--color-energy)] transition-all hover:-translate-y-0.5 hover:bg-pitch hover:shadow-[6px_6px_0_0_var(--color-energy)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-pitch sm:px-8"
           >
             See what I&apos;ve been building
-            <AnimatedIcon icon="arrow-right" size={18} playOnView={false} />
+            <AnimatedIcon icon="arrow-right" size={18} />
           </IconHoverGroup>
         </div>
 

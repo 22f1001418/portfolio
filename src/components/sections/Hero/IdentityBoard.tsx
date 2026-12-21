@@ -8,7 +8,7 @@ import {
   type MotionValue,
 } from "framer-motion";
 import { useRef, type CSSProperties } from "react";
-import { AnimateIcon } from "@animate-ui/react/icons";
+import { AnimateIcon } from "@/components/animate-ui/icon";
 import { AnimatedIcon, type IconName } from "@/components/icons/AnimatedIcon";
 import { PauseOffscreen } from "@/components/primitives/PauseOffscreen";
 import { cn } from "@/lib/cn";

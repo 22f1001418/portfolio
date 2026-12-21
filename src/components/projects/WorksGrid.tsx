@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { useEffect, useState, type ReactNode } from "react";
+import { useDeferredValue, useEffect, useState, type ReactNode } from "react";
 import { FilterPills } from "@/components/primitives/FilterPills";
 import { ProjectCard } from "@/components/projects/ProjectCard";
 import { LabGrid } from "@/components/sections/Lab/LabGrid";
@@ -58,6 +58,11 @@ export function WorksGrid({ title }: { title: ReactNode }) {
     return () => window.removeEventListener("hashchange", read);
   }, []);
 
+  // The switch and filters move at once; the cards behind them follow a moment later, so a tap never waits for them.
+  const shownView = useDeferredValue(view);
+  const shownArea = useDeferredValue(area);
+  const shownTopic = useDeferredValue(topic);
+
   const choose = (next: View) => {
     setView(next);
     history.replaceState(null, "", next === "labs" ? "#labs" : window.location.pathname);
@@ -92,17 +97,17 @@ export function WorksGrid({ title }: { title: ReactNode }) {
       </div>
 
       <motion.div
-        key={`${view}-${view === "projects" ? area : topic}`}
+        key={`${shownView}-${shownView === "projects" ? shownArea : shownTopic}`}
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ duration: 0.35 }}
         className="min-w-0"
       >
-        <h2 className="sr-only">{view === "projects" ? "Projects" : "Labs"}</h2>
-        {view === "projects" ? (
-          <ProjectCards shown={area === "all" ? projects : projects.filter((p) => p.category === area)} />
+        <h2 className="sr-only">{shownView === "projects" ? "Projects" : "Labs"}</h2>
+        {shownView === "projects" ? (
+          <ProjectCards shown={shownArea === "all" ? projects : projects.filter((p) => p.category === shownArea)} />
         ) : (
-          <LabGrid entries={topic === "all" ? labEntries : labEntries.filter((e) => e.group === topic)} />
+          <LabGrid entries={shownTopic === "all" ? labEntries : labEntries.filter((e) => e.group === shownTopic)} />
         )}
       </motion.div>
       </div>

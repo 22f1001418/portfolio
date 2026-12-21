@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { useRef, useState, type CSSProperties } from "react";
+import { startTransition, useEffect, useRef, useState, type CSSProperties } from "react";
 import { AnimatedIcon, IconHoverGroup } from "@/components/icons/AnimatedIcon";
 import { ConceptIcon } from "@/components/icons/ConceptIcon";
 import { X } from "@/components/animate-ui/icons/x";
@@ -99,12 +99,20 @@ export function ProjectDialog({
 
   useModalFocus(sheetRef, closeRef, onClose);
 
+  // Phones: the header opens at once and the write-up below it follows, so a tap is answered straight away.
+  const [full, setFull] = useState(morph);
+  useEffect(() => {
+    if (full) return;
+    const t = setTimeout(() => startTransition(() => setFull(true)), 60);
+    return () => clearTimeout(t);
+  }, [full]);
+
   const sheetMotion = morph
     ? { layoutId: `project-card-${project.slug}` }
     : {
-        initial: { opacity: 0, y: 40, scale: 0.98 },
-        animate: { opacity: 1, y: 0, scale: 1 },
-        exit: { opacity: 0, y: 24, scale: 0.98 },
+        initial: { transform: "translateY(100%)" },
+        animate: { transform: "translateY(0%)" },
+        exit: { transform: "translateY(100%)", transition: { duration: 0.26, ease: [0.4, 0, 1, 1] as const } },
       };
 
   return (
@@ -125,7 +133,7 @@ export function ProjectDialog({
         aria-modal="true"
         aria-labelledby={titleId}
         {...sheetMotion}
-        transition={{ duration: 0.55, ease: EASE }}
+        transition={{ duration: morph ? 0.55 : 0.42, ease: EASE }}
         style={{ borderRadius: CARD_RADIUS } as CSSProperties}
         className={cn(
           "relative flex h-[94dvh] w-full max-w-[1040px] flex-col overflow-hidden shadow-[0_40px_120px_-30px_rgba(13,23,48,0.6)] sm:h-auto sm:max-h-[90dvh]",
@@ -160,9 +168,9 @@ export function ProjectDialog({
           onScroll={(e) => setScrolled(e.currentTarget.scrollTop > 260)}
           className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
           <motion.div
-            initial={{ opacity: 0 }}
+            initial={morph ? { opacity: 0 } : false}
             animate={{ opacity: 1 }}
-            exit={{ opacity: 0, transition: { duration: 0.12 } }}
+            exit={morph ? { opacity: 0, transition: { duration: 0.12 } } : undefined}
             transition={{ duration: 0.45, ease: EASE, delay: 0.12 }}
           >
             {/* Name and picture share the row, 1 : 1.618, with the same picture as the card. */}
@@ -190,7 +198,7 @@ export function ProjectDialog({
                       className="inline-flex h-11 items-center gap-2 rounded-full bg-energy px-5 font-body text-[15px] font-semibold text-ink focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-energy"
                     >
                       Open live site
-                      <AnimatedIcon icon="external-link" size={15} playOnView={false} />
+                      <AnimatedIcon icon="external-link" size={15} />
                     </IconHoverGroup>
                   ) : null}
                   {project.repo ? (
@@ -213,6 +221,7 @@ export function ProjectDialog({
           </motion.div>
 
           {/* The write-up */}
+          {full ? (
           <motion.div
             initial={{ opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
@@ -293,6 +302,7 @@ export function ProjectDialog({
               ) : null}
             </div>
           </motion.div>
+          ) : null}
         </div>
       </motion.div>
     </div>

@@ -54,14 +54,17 @@ export function LabDrawer({
       />
 
       <motion.div
+        initial={{ transform: "translateY(100%)" }}
+        animate={{ transform: "translateY(0%)" }}
+        exit={{ transform: "translateY(100%)", transition: { duration: 0.26, ease: [0.4, 0, 1, 1] } }}
+        transition={{ duration: 0.45, ease: EASE }}
+        className="relative w-full max-w-[1000px]"
+      >
+      <motion.div
         ref={sheetRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby="lab-drawer-title"
-        initial={{ y: "100%" }}
-        animate={{ y: 0 }}
-        exit={{ y: "100%", transition: { duration: 0.32, ease: [0.4, 0, 1, 1] } }}
-        transition={{ type: "spring", stiffness: 260, damping: 32, mass: 0.9 }}
         drag="y"
         dragControls={drag}
         dragListener={false}
@@ -70,8 +73,7 @@ export function LabDrawer({
         onDragEnd={(_, info) => {
           if (info.offset.y > 110 || info.velocity.y > 600) onClose();
         }}
-        // The strip below the sheet keeps the spring's overshoot from showing the page.
-        className="relative w-full max-w-[1000px] rounded-t-[28px] bg-paper text-ink shadow-[0_-30px_80px_-30px_rgba(13,23,48,0.5)] after:absolute after:inset-x-0 after:top-full after:h-20 after:bg-paper md:rounded-t-[34px]"
+        className="relative rounded-t-[28px] bg-paper text-ink shadow-[0_-30px_80px_-30px_rgba(13,23,48,0.5)] md:rounded-t-[34px]"
       >
         <div
           onPointerDown={(e) => drag.start(e)}
@@ -94,7 +96,7 @@ export function LabDrawer({
                 className={ROUND}
               >
                 <span className={cn("inline-flex", dir === -1 && "rotate-180")}>
-                  <AnimatedIcon icon="arrow-right" size={17} playOnView={false} />
+                  <AnimatedIcon icon="arrow-right" size={17} />
                 </span>
               </button>
             ))}
@@ -144,7 +146,7 @@ export function LabDrawer({
                   >
                     {main.label}
                     <span className="sr-only"> (opens in a new tab)</span>
-                    <AnimatedIcon icon="external-link" size={15} playOnView={false} />
+                    <AnimatedIcon icon="external-link" size={15} />
                   </IconHoverGroup>
                   {entry.extra?.map((l) => (
                     <a key={l.href} href={l.href} target="_blank" rel="noopener noreferrer" className={QUIET}>
@@ -166,6 +168,7 @@ export function LabDrawer({
             </motion.div>
           </AnimatePresence>
         </div>
+      </motion.div>
       </motion.div>
     </div>
   );

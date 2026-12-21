@@ -288,3 +288,25 @@ html.ball-cursor [contenteditable="true"] {
     scroll-behavior: auto !important;
   }
 }
+
+/* Touch screens. Taps answer at once: no wait for a double tap, and whatever is pressed dims under the finger.
+   Blurring the page behind a pop-up is the most expensive effect there is on a phone, so the dimming does that job alone. */
+a,
+button {
+  touch-action: manipulation;
+}
+@media (pointer: coarse) and (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+@media (pointer: coarse) {
+  * {
+    -webkit-tap-highlight-color: transparent;
+    backdrop-filter: none !important;
+  }
+  a:active,
+  button:active {
+    opacity: 0.72;
+  }
+}

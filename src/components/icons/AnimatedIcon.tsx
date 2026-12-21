@@ -1,6 +1,6 @@
 "use client";
 
-import { AnimateIcon } from "@animate-ui/react/icons";
+import { AnimateIcon } from "@/components/animate-ui/icon";
 import type { ComponentType } from "react";
 import { cn } from "@/lib/cn";
 
@@ -47,8 +47,6 @@ type AnyIcon = ComponentType<{
   className?: string;
   strokeWidth?: number;
   animateOnHover?: boolean;
-  animateOnView?: boolean;
-  animateOnViewOnce?: boolean;
   animate?: boolean;
   loop?: boolean;
 }>;
@@ -130,14 +128,11 @@ export function AnimatedIcon({
   icon,
   size = 20,
   className,
-  // Off by default: icons that play as they scroll into view cost frames exactly while the page is moving.
-  playOnView = false,
   active,
 }: {
   icon: IconName;
   size?: number;
   className?: string;
-  playOnView?: boolean;
   /** Drive the animation from outside (e.g. a wheel segment is hovered). */
   active?: boolean;
 }) {
@@ -147,8 +142,6 @@ export function AnimatedIcon({
       <Icon
         size={size}
         animateOnHover
-        animateOnView={playOnView}
-        animateOnViewOnce
         {...(active !== undefined ? { animate: active } : {})}
       />
     </span>

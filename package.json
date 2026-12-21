@@ -9,7 +9,6 @@
     "lint": "eslint"
   },
   "dependencies": {
-    "@animate-ui/react": "^2.5.1",
     "clsx": "^2.1.1",
     "framer-motion": "^12.43.0",
     "geist": "^1.10.0",

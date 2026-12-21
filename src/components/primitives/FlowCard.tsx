@@ -46,7 +46,7 @@ export function FlowCard({
           EASE,
         )}
       >
-        <AnimatedIcon icon={icon} size={size === "sm" ? 18 : 22} playOnView={false} />
+        <AnimatedIcon icon={icon} size={size === "sm" ? 18 : 22} />
       </span>
 
       <div className="min-w-0">

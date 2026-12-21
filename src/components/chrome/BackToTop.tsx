@@ -1,24 +1,22 @@
 "use client";
 
-import { easeInOut } from "@/components/chrome/SmoothScroll";
-import { useLenis } from "lenis/react";
+import { useGlideTo } from "@/components/chrome/SmoothScroll";
 import { IconHoverGroup, AnimatedIcon } from "@/components/icons/AnimatedIcon";
 
 export function BackToTop() {
-  const lenis = useLenis();
+  const glideTo = useGlideTo();
   return (
     <IconHoverGroup
       as="a"
       href="#hero"
       onClick={(e) => {
         e.preventDefault();
-        if (lenis) lenis.scrollTo(0, { duration: 1.6, easing: easeInOut });
-        else window.scrollTo({ top: 0, behavior: "smooth" });
+        glideTo(0);
       }}
       className="inline-flex items-center gap-2 self-start rounded-full font-body text-sm text-paper/50 transition-colors hover:text-paper focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-energy md:self-auto"
     >
       <span className="-rotate-90">
-        <AnimatedIcon icon="arrow-right" size={16} playOnView={false} />
+        <AnimatedIcon icon="arrow-right" size={16} />
       </span>
       Back to top
     </IconHoverGroup>

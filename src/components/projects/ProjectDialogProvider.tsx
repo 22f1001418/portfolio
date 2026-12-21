@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence } from "framer-motion";
-import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { projectBySlug } from "@/content/projects";
 import { ProjectDialog } from "@/components/projects/ProjectDialog";
 import { useScrollLock } from "@/lib/useScrollLock";
@@ -13,7 +13,6 @@ type OpenOptions = {
 };
 
 type Ctx = {
-  openSlug: string | null;
   open: (slug: string, options?: OpenOptions) => void;
 };
 
@@ -69,9 +68,11 @@ export function ProjectDialogProvider({ children }: { children: ReactNode }) {
   useScrollLock(state !== null);
 
   const project = state ? projectBySlug(state.slug) : undefined;
+  // Never changes, so opening a project does not redraw every card on the page.
+  const value = useMemo(() => ({ open }), [open]);
 
   return (
-    <ProjectDialogContext.Provider value={{ openSlug: state?.slug ?? null, open }}>
+    <ProjectDialogContext.Provider value={value}>
       {children}
       <AnimatePresence>
         {project && state ? (

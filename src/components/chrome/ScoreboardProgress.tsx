@@ -32,8 +32,10 @@ function formatOvers(totalBalls: number) {
 
 export function ScoreboardProgress() {
   const reducedMotion = useReducedMotion();
-  const [runs, setRuns] = useState(0);
-  const [balls, setBalls] = useState(0);
+  const [visible, setVisible] = useState(false);
+  const runsRef = useRef<HTMLSpanElement>(null);
+  const oversRef = useRef<HTMLSpanElement>(null);
+  const barRef = useRef<HTMLSpanElement>(null);
   const [celebrating, setCelebrating] = useState<Milestone | null>(null);
   const pathname = usePathname();
   /** Milestones already passed, per page: each is celebrated once. */
@@ -47,12 +49,19 @@ export function ScoreboardProgress() {
   }, [celebrating]);
 
   useEffect(() => {
-    const onScroll = () => {
-      const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+    let scrollable = 0;
+    let frame = 0;
+    const score = () => {
+      frame = 0;
       const p = scrollable > 0 ? Math.min(1, Math.max(0, window.scrollY / scrollable)) : 0;
       const nextRuns = Math.round(p * 100);
-      setBalls(Math.floor(p * TOTAL_BALLS));
-      setRuns(nextRuns);
+      const balls = Math.floor(p * TOTAL_BALLS);
+      // Nothing to score before the first ball: stay out of the hero.
+      setVisible(balls / TOTAL_BALLS > 0.015);
+      // The numbers change on nearly every frame, so they are written directly instead of redrawing the badge.
+      if (runsRef.current) runsRef.current.textContent = String(nextRuns);
+      if (oversRef.current) oversRef.current.textContent = `${formatOvers(balls)} ov`;
+      if (barRef.current) barRef.current.style.transform = `scaleX(${p})`;
 
       for (const milestone of MILESTONES) {
         const key = `${pathname}:${milestone.runs}`;
@@ -62,18 +71,26 @@ export function ScoreboardProgress() {
       }
     };
 
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
+    const queue = () => {
+      if (!frame) frame = requestAnimationFrame(score);
     };
-  }, [pathname]);
-
-  // Nothing to score before the first ball: stay out of the hero.
-  const progress = balls / TOTAL_BALLS;
-  const visible = progress > 0.015;
+    // The page's height is measured when it changes, not on every scroll.
+    const measure = () => {
+      scrollable = document.documentElement.scrollHeight - window.innerHeight;
+      queue();
+    };
+    const ro = new ResizeObserver(measure);
+    ro.observe(document.body);
+    window.addEventListener("scroll", queue, { passive: true });
+    window.addEventListener("resize", measure);
+    return () => {
+      cancelAnimationFrame(frame);
+      ro.disconnect();
+      window.removeEventListener("scroll", queue);
+      window.removeEventListener("resize", measure);
+    };
+    // `visible`: the badge has just appeared, so fill it in.
+  }, [pathname, visible]);
 
   return (
     <div className="pointer-events-none fixed right-3 bottom-3 z-[80] flex flex-col items-end sm:right-5 sm:bottom-5">
@@ -197,18 +214,13 @@ export function ScoreboardProgress() {
               <span className="relative inline-flex h-2 w-2 rounded-full bg-ball" />
             </span>
             <span className="font-pixel text-lg leading-none tabular-nums">
-              {runs}
+              <span ref={runsRef} />
               <span className="text-paper/40">/0</span>
             </span>
-            <span className="font-mono text-[11px] text-paper/65 tabular-nums">
-              {formatOvers(balls)} ov
-            </span>
+            <span ref={oversRef} className="font-mono text-[11px] text-paper/65 tabular-nums" />
             {/* The innings so far, as a hairline along the bottom edge. */}
             <span className="absolute inset-x-0 bottom-0 h-[2px] bg-paper/10">
-              <span
-                className="block h-full origin-left bg-energy transition-transform duration-150 ease-out"
-                style={{ transform: `scaleX(${progress})` }}
-              />
+              <span ref={barRef} className="block h-full origin-left bg-energy will-change-transform" />
             </span>
           </motion.div>
         )}

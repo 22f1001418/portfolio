@@ -48,7 +48,7 @@ export function ProjectStory({ caseStory, role }: { caseStory: CaseStory; role: 
           aria-hidden="true"
           className="absolute -right-4 -bottom-6 -z-10 opacity-20 transition-transform duration-700 group-hover:scale-110 group-hover:-rotate-6"
         >
-          <AnimatedIcon icon={style.icon} size={128} playOnView={false} />
+          <AnimatedIcon icon={style.icon} size={128} />
         </span>
         {/* Stitched seam, the ball's, across the cover */}
         <span
