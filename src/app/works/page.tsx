@@ -23,7 +23,7 @@ export default function WorksPage() {
           className="group mb-f21 inline-flex items-center gap-2 rounded-full font-body text-sm font-semibold text-ink-muted transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-energy"
         >
           <span className="rotate-180 transition-transform duration-300 group-hover:-translate-x-0.5">
-            <AnimatedIcon icon="arrow-right" size={15} playOnView={false} />
+            <AnimatedIcon icon="arrow-right" size={15} />
           </span>
           Back home
         </Link>

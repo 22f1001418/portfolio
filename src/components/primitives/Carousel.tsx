@@ -9,7 +9,8 @@ import { useReducedMotion } from "@/lib/useReducedMotion";
 const DRAG_SLOP = 6;
 
 /**
- * A row of cards that runs to the edge of the screen. Drag it by hand, swipe it sideways, or use the arrows.
+ * A row of cards that runs to the edge of the screen. Drag it by hand, use the arrows, or roll the mouse wheel over it:
+ * the wheel moves it sideways until it reaches an end, then goes back to scrolling the page.
  */
 export function Carousel({
   label,
@@ -31,7 +32,7 @@ export function Carousel({
   const frame = useRef<number | null>(null);
   const reduced = useReducedMotion();
   const [edge, setEdge] = useState({ start: true, end: false });
-  const [progress, setProgress] = useState(0);
+  const barRef = useRef<HTMLDivElement>(null);
   const [bleed, setBleed] = useState({ left: 0, right: 0 });
   const [dragging, setDragging] = useState(false);
 
@@ -54,8 +55,11 @@ export function Carousel({
     const el = trackRef.current;
     if (!el) return;
     const max = el.scrollWidth - el.clientWidth;
-    setEdge({ start: el.scrollLeft <= 2, end: el.scrollLeft >= max - 2 });
-    setProgress(max > 0 ? el.scrollLeft / max : 0);
+    const start = el.scrollLeft <= 2;
+    const end = el.scrollLeft >= max - 2;
+    // The bar is moved directly; the row itself is only redrawn on reaching or leaving an end.
+    setEdge((e) => (e.start === start && e.end === end ? e : { start, end }));
+    if (barRef.current) barRef.current.style.transform = `scaleX(${Math.max(0.08, max > 0 ? el.scrollLeft / max : 0)})`;
   }, []);
 
   /** Ease scrollLeft toward the target, one frame at a time. */
@@ -99,10 +103,21 @@ export function Carousel({
       frame.current = null;
     };
 
-    // Sideways swipes on a trackpad (or shift + wheel) move the row; keep the page's smooth scroll out of them.
-    // A plain mouse wheel always scrolls the page, so the row never holds you up on the way past.
     const onWheel = (e: WheelEvent) => {
-      if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) e.stopPropagation();
+      // Sideways swipes on a trackpad already scroll the row natively.
+      if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) {
+        e.stopPropagation();
+        return;
+      }
+      const max = el.scrollWidth - el.clientWidth;
+      const dy = e.deltaY * (e.deltaMode === 1 ? 32 : 1);
+      const from = frame.current === null ? el.scrollLeft : target.current;
+      // At an end, the wheel belongs to the page again.
+      if ((dy > 0 && from >= max - 1) || (dy < 0 && from <= 1)) return;
+      e.preventDefault();
+      e.stopPropagation(); // keep Lenis from also moving the page
+      target.current = Math.max(0, Math.min(max, from + dy));
+      glide();
     };
 
     // Touch, trackpad and keyboard scrolling move the row natively: keep the target in step.
@@ -164,7 +179,7 @@ export function Carousel({
     // Images and links would otherwise start the browser's own drag.
     const onDragStart = (e: DragEvent) => e.preventDefault();
 
-    el.addEventListener("wheel", onWheel, { passive: true });
+    el.addEventListener("wheel", onWheel, { passive: false });
     el.addEventListener("scroll", onScroll, { passive: true });
     el.addEventListener("pointerdown", onDown);
     el.addEventListener("dragstart", onDragStart);
@@ -229,16 +244,13 @@ export function Carousel({
                 className="flex h-11 w-11 items-center justify-center rounded-full text-ink ring-1 ring-ink/15 transition-[background-color,color,opacity,box-shadow] duration-300 enabled:hover:bg-ink enabled:hover:text-paper enabled:hover:ring-ink disabled:opacity-30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-energy"
               >
                 <span className={cn("inline-flex", dir === -1 && "rotate-180")}>
-                  <AnimatedIcon icon="arrow-right" size={17} playOnView={false} />
+                  <AnimatedIcon icon="arrow-right" size={17} />
                 </span>
               </button>
             ))}
           </div>
           <div aria-hidden="true" className="hidden h-[3px] w-28 overflow-hidden rounded-full bg-ink/10 sm:block">
-            <div
-              className="h-full origin-left rounded-full bg-energy"
-              style={{ transform: `scaleX(${Math.max(0.08, progress)})` }}
-            />
+            <div ref={barRef} className="h-full origin-left rounded-full bg-energy [transform:scaleX(0.08)]" />
           </div>
         </div>
         {action}

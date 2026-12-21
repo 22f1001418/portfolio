@@ -11,28 +11,37 @@ export function useActiveTab(): string | null {
 
   useEffect(() => {
     if (pathname !== "/") return;
+    let tops: { tab: string; top: number }[] = [];
+    let end = 0;
     let frame = 0;
     const read = () => {
       frame = 0;
-      const line = window.innerHeight * 0.5;
-      const atEnd = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 4;
+      const line = window.scrollY + window.innerHeight * 0.5;
       let current: string = sections[0].tab;
-      for (const s of sections) {
-        const el = document.getElementById(s.id);
-        if (el && el.getBoundingClientRect().top <= line) current = s.tab;
-      }
-      setTab(atEnd ? sections[sections.length - 1].tab : current);
+      for (const s of tops) if (s.top <= line) current = s.tab;
+      setTab(window.scrollY >= end - 4 ? sections[sections.length - 1].tab : current);
     };
     const queue = () => {
       if (!frame) frame = requestAnimationFrame(read);
     };
-    queue();
+    // Where each section starts is measured when the page changes size, not on every scroll.
+    const measure = () => {
+      end = document.documentElement.scrollHeight - window.innerHeight;
+      tops = sections.flatMap((s) => {
+        const el = document.getElementById(s.id);
+        return el ? [{ tab: s.tab, top: el.getBoundingClientRect().top + window.scrollY }] : [];
+      });
+      queue();
+    };
+    const ro = new ResizeObserver(measure);
+    ro.observe(document.body);
     window.addEventListener("scroll", queue, { passive: true });
-    window.addEventListener("resize", queue);
+    window.addEventListener("resize", measure);
     return () => {
       cancelAnimationFrame(frame);
+      ro.disconnect();
       window.removeEventListener("scroll", queue);
-      window.removeEventListener("resize", queue);
+      window.removeEventListener("resize", measure);
     };
   }, [pathname]);
 

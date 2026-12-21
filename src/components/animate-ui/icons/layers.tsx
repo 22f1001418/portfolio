@@ -8,7 +8,7 @@ import {
   useAnimateIconContext,
   IconWrapper,
   type IconProps,
-} from '@animate-ui/react/icons';
+} from '@/components/animate-ui/icon';
 
 type LayersProps = IconProps<keyof typeof animations>;
 

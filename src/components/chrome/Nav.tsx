@@ -1,13 +1,12 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { useLenis } from "lenis/react";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useDeferredValue, useEffect, useRef, useState } from "react";
 import { AnimatedIcon, type IconName } from "@/components/icons/AnimatedIcon";
 import { Menu } from "@/components/animate-ui/icons/menu";
 import { X } from "@/components/animate-ui/icons/x";
-import { easeInOut } from "@/components/chrome/SmoothScroll";
+import { useGlideTo } from "@/components/chrome/SmoothScroll";
 import { site } from "@/content/site";
 import { navSections } from "@/lib/sections";
 import { useActiveTab } from "@/lib/useActiveTab";
@@ -25,10 +24,9 @@ const NAV_ICONS: Record<string, IconName> = {
 };
 
 /** Panel size: always a true quarter-circle, never wider or taller than the screen. */
-function usePanelSize(open: boolean) {
+function usePanelSize() {
   const [size, setSize] = useState({ w: 470, h: 470 });
   useEffect(() => {
-    if (!open) return;
     const measure = () => {
       const r = Math.round(Math.min(470, window.innerWidth * 0.94, window.innerHeight * 0.88));
       setSize({ w: r, h: r });
@@ -36,18 +34,20 @@ function usePanelSize(open: boolean) {
     measure();
     window.addEventListener("resize", measure);
     return () => window.removeEventListener("resize", measure);
-  }, [open]);
+  }, []);
   return size;
 }
 
 export function Nav() {
   const [open, setOpen] = useState(false);
+  // The panel opens on the tap itself; its rings and links are built right after, while it is already moving.
+  const filled = useDeferredValue(open);
   const activeId = useActiveTab();
   const [hovered, setHovered] = useState<number | null>(null);
   const [scrolled, setScrolled] = useState(false);
-  const { w: W, h: H } = usePanelSize(open);
+  const { w: W, h: H } = usePanelSize();
   const buttonRef = useRef<HTMLButtonElement>(null);
-  const lenis = useLenis();
+  const glideTo = useGlideTo();
   const router = useRouter();
 
   const close = useCallback((returnFocus = true) => {
@@ -92,8 +92,7 @@ export function Nav() {
       router.push(`/#${id}`);
       return;
     }
-    if (lenis) lenis.scrollTo(target, { offset: -24, duration: 1.6, easing: easeInOut });
-    else target.scrollIntoView({ behavior: "smooth" });
+    glideTo(target);
     history.replaceState(null, "", `#${id}`);
   };
 
@@ -133,8 +132,7 @@ export function Nav() {
           }
           e.preventDefault();
           close(false);
-          if (lenis) lenis.scrollTo(0, { duration: 1.6, easing: easeInOut });
-          else window.scrollTo({ top: 0, behavior: "smooth" });
+          glideTo(0);
           history.replaceState(null, "", " ");
         }}
         className={cn(
@@ -184,9 +182,10 @@ export function Nav() {
             key="panel"
             id="corner-menu"
             aria-label="Sections"
-            initial={{ scale: 0 }}
-            animate={{ scale: 1 }}
-            exit={{ scale: 0, transition: { duration: 0.28, ease: [0.4, 0, 1, 1] } }}
+            // A whole `transform`, here and in the pop-ups: the graphics chip runs it, so it stays smooth while the page is busy.
+            initial={{ transform: "scale(0)" }}
+            animate={{ transform: "scale(1)" }}
+            exit={{ transform: "scale(0)", transition: { duration: 0.24, ease: [0.4, 0, 1, 1] } }}
             transition={{ type: "spring", stiffness: 260, damping: 28 }}
             style={{ width: W, height: H, transformOrigin: "100% 0%" }}
             className="fixed top-0 right-0 z-[89] overflow-hidden rounded-bl-full bg-ink text-paper shadow-[-20px_20px_60px_-20px_rgba(13,23,48,0.5)]"
@@ -197,6 +196,8 @@ export function Nav() {
               className="pointer-events-none absolute inset-0 rounded-bl-full bg-[radial-gradient(circle_at_100%_0%,rgba(31,111,229,0.38),transparent_62%)]"
             />
 
+            {filled ? (
+            <>
             {/* Concentric rings, drawn in from the corner: the inner circle, the track the links sit on, an outer ring,… */}
             <svg
               aria-hidden="true"
@@ -219,7 +220,8 @@ export function Nav() {
                   strokeWidth={ring.w}
                   strokeDasharray={ring.dash}
                   strokeLinecap="round"
-                  initial={{ pathLength: 0, opacity: 0 }}
+                  // Drawing lines repaints them on every frame, so on phones they are simply there.
+                  initial={compact ? false : { pathLength: 0, opacity: 0 }}
                   animate={{ pathLength: 1, opacity: 1 }}
                   transition={{ delay: ring.delay, duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
                 />
@@ -231,7 +233,7 @@ export function Nav() {
                 stroke="var(--color-energy)"
                 strokeWidth={2}
                 strokeLinecap="round"
-                initial={{ pathLength: 0, opacity: 0 }}
+                initial={compact ? false : { pathLength: 0, opacity: 0 }}
                 animate={{
                   pathLength: activeIndex >= 0 ? angleOf(activeIndex) / (Math.PI / 2) : 0,
                   opacity: activeIndex >= 0 ? 1 : 0,
@@ -254,10 +256,10 @@ export function Nav() {
                     style={{ right: x, top: y }}
                   >
                     <motion.div
-                      initial={{ opacity: 0, scale: 0.4 }}
-                      animate={{ opacity: 1, scale: 1 }}
+                      initial={{ opacity: 0, transform: "scale(0.4)" }}
+                      animate={{ opacity: 1, transform: "scale(1)" }}
                       transition={{
-                        delay: 0.18 + i * 0.07,
+                        delay: compact ? 0.06 + i * 0.03 : 0.18 + i * 0.07,
                         type: "spring",
                         stiffness: 380,
                         damping: 22,
@@ -292,7 +294,6 @@ export function Nav() {
                           <AnimatedIcon
                             icon={NAV_ICONS[section.id] ?? "compass"}
                             size={compact ? 14 : 17}
-                            playOnView={false}
                             active={hot}
                           />
                         </span>
@@ -317,6 +318,8 @@ export function Nav() {
                 );
               })}
             </ul>
+            </>
+            ) : null}
           </motion.nav>
         )}
       </AnimatePresence>

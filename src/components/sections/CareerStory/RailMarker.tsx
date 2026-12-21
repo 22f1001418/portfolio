@@ -1,7 +1,7 @@
 "use client";
 
-import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "framer-motion";
-import { useRef, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import { useEffect, useRef, useState } from "react";
 import { AnimatedIcon, type IconName } from "@/components/icons/AnimatedIcon";
 import { cn } from "@/lib/cn";
 import { useReducedMotion } from "@/lib/useReducedMotion";
@@ -19,15 +19,17 @@ export function RailMarker({
   const ref = useRef<HTMLSpanElement>(null);
   const reducedMotion = useReducedMotion();
   const [reached, setReached] = useState(false);
-  const { scrollY } = useScroll();
 
-  useMotionValueEvent(scrollY, "change", () => {
-    const el = ref.current;
-    if (!el) return;
-    const r = el.getBoundingClientRect();
-    const next = r.top + r.height / 2 <= window.innerHeight / 2;
-    if (next !== reached) setReached(next);
-  });
+  // Reached once it is above the middle of the screen, where the ball is.
+  useEffect(() => {
+    if (!ref.current) return;
+    const io = new IntersectionObserver(
+      ([entry]) => setReached(entry.isIntersecting || entry.boundingClientRect.top < 0),
+      { rootMargin: "0px 0px -50% 0px" },
+    );
+    io.observe(ref.current);
+    return () => io.disconnect();
+  }, []);
 
   const filled = reached || reducedMotion;
 
@@ -56,7 +58,7 @@ export function RailMarker({
             transition={{ type: "spring", stiffness: 420, damping: 18 }}
             className="inline-flex"
           >
-            <AnimatedIcon icon={icon} size={18} playOnView={false} active />
+            <AnimatedIcon icon={icon} size={18} active />
           </motion.span>
         )}
       </AnimatePresence>

@@ -79,6 +79,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
+      data-scroll-behavior="smooth"
       className={`${GeistSans.variable} ${GeistMono.variable} ${GeistSerifRegular.variable} ${GeistPixelSquare.variable}`}
     >
       <body className="min-h-screen bg-paper font-body text-ink antialiased">

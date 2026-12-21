@@ -1,7 +1,7 @@
 import type { ConceptIconName } from "@/components/icons/ConceptIcon";
 import type { Project } from "@/types/content";
 
-/** Same radius on both ends of the card → dialog morph, set as a style so Framer can interpolate it. */
+/** The card and the pop-up it opens share one corner radius. */
 export const CARD_RADIUS = 24;
 
 /** Whose project it was: the label and its icon, wherever a project is described. */

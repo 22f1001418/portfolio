@@ -2,7 +2,8 @@
 
 import { ReactLenis, useLenis } from "lenis/react";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, type ReactNode } from "react";
+import { useFinePointer } from "@/lib/useFinePointer";
 import "lenis/dist/lenis.css";
 
 /**
@@ -43,10 +44,25 @@ function StartOfPage() {
 }
 
 /** Eases away and settles gently, for jumps to a section. */
-export const easeInOut = (t: number) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2);
+const easeInOut = (t: number) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2);
 
-/** Lenis smooth scrolling for the whole page. */
+/** Glide to a section, or to the top. Touch screens use their own smooth scroll, which never waits for scripts. */
+export function useGlideTo() {
+  const lenis = useLenis();
+  const mouse = useFinePointer();
+  return useCallback(
+    (target: HTMLElement | 0) => {
+      if (lenis && mouse) lenis.scrollTo(target, { offset: target ? -24 : 0, duration: 1.6, easing: easeInOut });
+      else if (target) target.scrollIntoView({ behavior: "smooth" });
+      else window.scrollTo({ top: 0, behavior: "smooth" });
+    },
+    [lenis, mouse],
+  );
+}
+
+/** Lenis smooths the mouse wheel. On touch it has nothing to do, so its every-frame loop stays off and the phone can rest. */
 export function SmoothScroll({ children }: { children: ReactNode }) {
+  const mouse = useFinePointer();
   return (
     <ReactLenis
       root
@@ -54,9 +70,10 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
         // Lower glides for longer, but below this the page visibly trails the wheel.
         lerp: 0.075,
         wheelMultiplier: 1,
-        smoothWheel: true,
+        autoRaf: mouse,
+        smoothWheel: mouse,
         syncTouch: false,
-        anchors: { offset: -24, duration: 1.6, easing: easeInOut },
+        anchors: mouse && { offset: -24, duration: 1.6, easing: easeInOut },
         respectReducedMotion: true,
       }}
     >

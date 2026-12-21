@@ -8,7 +8,7 @@ import {
   useAnimateIconContext,
   IconWrapper,
   type IconProps,
-} from '@animate-ui/react/icons';
+} from '@/components/animate-ui/icon';
 
 /** Cricket icons from icon libraries: IconMCP (iconmcp.com — cricket-helmet, scoreboard-flip-cards,… */
 
