@@ -19,7 +19,7 @@ export function Hero() {
     >
       <CricketDoodles />
 
-      <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:gap-4">
+      <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-[minmax(0,1.618fr)_minmax(0,1fr)] lg:gap-4">
         <div className="min-w-0">
           <EditorialHeading as="h1" variant="hero" className="mb-6">
             I turn curiosity
@@ -27,11 +27,11 @@ export function Hero() {
             into <span className="marker">data stories.</span>
           </EditorialHeading>
 
-          <p className="mb-5 max-w-lg font-body text-base leading-relaxed text-ink-muted sm:text-lg">
+          <p className="mb-f21 max-w-lg font-serif text-lede text-ink-muted">
             Data Scientist. Teaching Assistant. Cricket obsessive. Currently figuring out how far
             numbers can take me.
           </p>
-          <p className="mb-8 flex flex-wrap items-center gap-x-2 font-mono text-xs tracking-widest text-ink-muted uppercase sm:text-sm">
+          <p className="mb-8 flex flex-wrap items-center gap-x-2 font-mono text-meta text-ink-muted">
             Right now:
             <span className="font-bold text-ink">
               <RotatingWord words={site.rotatingWords} />
@@ -41,7 +41,7 @@ export function Hero() {
           <IconHoverGroup
             as="a"
             href="#work"
-            className="inline-flex max-w-full items-center gap-3 rounded-full bg-ink px-6 py-3.5 font-mono text-xs tracking-widest text-paper uppercase shadow-[4px_4px_0_0_var(--color-energy)] transition-all hover:-translate-y-0.5 hover:bg-pitch hover:shadow-[6px_6px_0_0_var(--color-energy)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-pitch sm:px-8 sm:text-sm"
+            className="inline-flex max-w-full items-center gap-3 rounded-full bg-ink px-6 py-3.5 font-body text-[15px] font-semibold text-paper shadow-[4px_4px_0_0_var(--color-energy)] transition-all hover:-translate-y-0.5 hover:bg-pitch hover:shadow-[6px_6px_0_0_var(--color-energy)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-pitch sm:px-8"
           >
             See what I&apos;ve been building
             <AnimatedIcon icon="arrow-right" size={18} playOnView={false} />

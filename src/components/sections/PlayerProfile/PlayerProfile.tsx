@@ -51,9 +51,9 @@ export function PlayerProfile() {
   return (
     <section
       id="profile"
-      className="mx-auto max-w-[1200px] scroll-mt-24 px-5 py-20 sm:px-8 md:px-16 md:py-28"
+      className="mx-auto max-w-[1200px] scroll-mt-24 px-5 py-f55 sm:px-8 md:px-16 md:py-f89"
     >
-      <Reveal className="mb-12 max-w-2xl md:mb-14">
+      <Reveal className="mb-f34 max-w-2xl md:mb-f55">
         <EditorialHeading>So, who is this guy?</EditorialHeading>
       </Reveal>
 

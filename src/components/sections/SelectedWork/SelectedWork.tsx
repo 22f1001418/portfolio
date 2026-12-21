@@ -8,9 +8,9 @@ export function SelectedWork() {
   return (
     <section
       id="work"
-      className="mx-auto max-w-[1200px] scroll-mt-24 px-5 py-20 sm:px-8 md:px-16 md:py-28"
+      className="mx-auto max-w-[1200px] scroll-mt-24 px-5 py-f55 sm:px-8 md:px-16 md:py-f89"
     >
-      <Reveal className="mb-6 max-w-2xl md:mb-8">
+      <Reveal className="mb-f21 max-w-2xl md:mb-f34">
         <EditorialHeading>The question, the mess, and the approach.</EditorialHeading>
       </Reveal>
 

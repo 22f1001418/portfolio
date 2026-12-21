@@ -107,12 +107,12 @@ export function SkillFolders() {
           </div>
 
           <div>
-            <p className="mb-3 font-body text-sm text-ink-muted italic">{category.tagline}</p>
+            <p className="font-serif text-lg mb-3 text-ink-muted">{category.tagline}</p>
             <ul className="flex flex-wrap gap-2">
               {category.skills.map((skill) => (
                 <li
                   key={skill}
-                  className="rounded-full border border-ink/12 bg-paper px-3 py-1.5 font-mono text-[10px] tracking-wide text-ink uppercase transition-colors duration-200 hover:border-pitch/40 hover:bg-sky sm:text-[11px]"
+                  className="rounded-full border border-ink/12 bg-paper px-3 py-1.5 font-mono text-xs text-ink transition-colors duration-200 hover:border-pitch/40 hover:bg-sky sm:text-[11px]"
                 >
                   {skill}
                 </li>

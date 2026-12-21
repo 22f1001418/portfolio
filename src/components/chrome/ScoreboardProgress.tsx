@@ -1,6 +1,7 @@
 "use client";
 
 import { AnimatePresence, animate, motion } from "framer-motion";
+import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { CricketBat, CupTrophy } from "@/components/animate-ui/icons/cricket";
 import { Confetti } from "@/components/primitives/Confetti";
@@ -16,8 +17,11 @@ const MILESTONES: Milestone[] = [
   { runs: 100, headline: "Century", sub: "Take a bow." },
 ];
 
-/** Scroll back this far below a milestone and it can be celebrated again. */
-const REARM_GAP = 6;
+/** How long the banner holds before it slides away. */
+const BANNER_MS = 3500;
+
+/** Landing further than this past a milestone (a menu jump, a reload) isn't reaching it: no banner. */
+const NEAR = 10;
 
 /** Cricket counts balls, not decimals: 2.5 overs is "2.3". */
 const TOTAL_BALLS = INNINGS_OVERS * 6;
@@ -31,8 +35,16 @@ export function ScoreboardProgress() {
   const [runs, setRuns] = useState(0);
   const [balls, setBalls] = useState(0);
   const [celebrating, setCelebrating] = useState<Milestone | null>(null);
-  const reached = useRef<Set<number>>(new Set());
-  const celebrationTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const pathname = usePathname();
+  /** Milestones already passed, per page: each is celebrated once. */
+  const reached = useRef<Set<string>>(new Set());
+
+  // The timer belongs to the banner on show, so scrolling can neither extend it nor cancel it.
+  useEffect(() => {
+    if (!celebrating) return;
+    const t = setTimeout(() => setCelebrating(null), BANNER_MS);
+    return () => clearTimeout(t);
+  }, [celebrating]);
 
   useEffect(() => {
     const onScroll = () => {
@@ -43,14 +55,10 @@ export function ScoreboardProgress() {
       setRuns(nextRuns);
 
       for (const milestone of MILESTONES) {
-        if (nextRuns >= milestone.runs && !reached.current.has(milestone.runs)) {
-          reached.current.add(milestone.runs);
-          setCelebrating(milestone);
-          if (celebrationTimer.current) clearTimeout(celebrationTimer.current);
-          celebrationTimer.current = setTimeout(() => setCelebrating(null), 3200);
-        } else if (nextRuns < milestone.runs - REARM_GAP) {
-          reached.current.delete(milestone.runs);
-        }
+        const key = `${pathname}:${milestone.runs}`;
+        if (nextRuns < milestone.runs || reached.current.has(key)) continue;
+        reached.current.add(key);
+        if (nextRuns - milestone.runs <= NEAR) setCelebrating(milestone);
       }
     };
 
@@ -60,9 +68,8 @@ export function ScoreboardProgress() {
     return () => {
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
-      if (celebrationTimer.current) clearTimeout(celebrationTimer.current);
     };
-  }, []);
+  }, [pathname]);
 
   // Nothing to score before the first ball: stay out of the hero.
   const progress = balls / TOTAL_BALLS;
@@ -75,14 +82,14 @@ export function ScoreboardProgress() {
       </span>
 
       {/* Milestone: a TV broadcast banner, bottom middle. */}
-      <AnimatePresence>
+      <AnimatePresence mode="wait">
         {celebrating && (
           <motion.div
             key={celebrating.runs}
             aria-hidden="true"
             initial={{ opacity: 0, y: 40 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 24, transition: { duration: 0.3, ease: "easeIn" } }}
+            exit={{ opacity: 0, y: 32, transition: { duration: 0.4, ease: [0.4, 0, 0.6, 1] } }}
             transition={{ type: "spring", stiffness: 300, damping: 26 }}
             className="fixed inset-x-0 bottom-20 z-[81] mx-auto w-[min(94vw,440px)] sm:bottom-8"
           >
@@ -103,7 +110,7 @@ export function ScoreboardProgress() {
               <div className="relative flex w-[104px] shrink-0 items-center justify-center bg-energy pr-3 text-ink [clip-path:polygon(0_0,100%_0,84%_100%,0_100%)]">
                 <CountUp
                   to={celebrating.runs}
-                  className="font-display text-[40px] leading-none font-bold tracking-tight tabular-nums"
+                  className="font-pixel text-[40px] leading-none tabular-nums"
                 />
               </div>
 
@@ -112,7 +119,7 @@ export function ScoreboardProgress() {
                   initial={{ opacity: 0, x: -12 }}
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ delay: 0.25, duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-                  className="font-display text-[26px] leading-none font-bold tracking-tight uppercase"
+                  className="font-display text-[26px] leading-none font-semibold tracking-[-0.035em]"
                 >
                   {celebrating.headline}
                   <span className="text-energy">!</span>
@@ -158,7 +165,7 @@ export function ScoreboardProgress() {
               <motion.span
                 initial={{ scaleX: 1 }}
                 animate={{ scaleX: 0 }}
-                transition={{ duration: 3.2, ease: "linear" }}
+                transition={{ duration: BANNER_MS / 1000, ease: "linear" }}
                 style={{ transformOrigin: "0% 50%" }}
                 className="absolute inset-x-0 bottom-0 h-[3px] bg-energy"
               />
@@ -188,11 +195,11 @@ export function ScoreboardProgress() {
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-ball opacity-70" />
               <span className="relative inline-flex h-2 w-2 rounded-full bg-ball" />
             </span>
-            <span className="font-display text-lg leading-none font-bold tabular-nums">
+            <span className="font-pixel text-lg leading-none tabular-nums">
               {runs}
               <span className="text-paper/40">/0</span>
             </span>
-            <span className="font-mono text-[10px] text-paper/55 tabular-nums">
+            <span className="font-mono text-[11px] text-paper/65 tabular-nums">
               {formatOvers(balls)} ov
             </span>
             {/* The innings so far, as a hairline along the bottom edge. */}

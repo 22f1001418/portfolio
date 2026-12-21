@@ -31,10 +31,10 @@ export function FlowCard({
     <IconHoverGroup
       as="article"
       className={cn(
-        "group flex h-full rounded-2xl border border-ink/10 bg-paper/70 transition-[transform,box-shadow,border-color] duration-500 hover:border-ink/25",
+        "group flex h-full border border-ink/10 bg-paper/70 transition-[transform,box-shadow,border-color] duration-500 hover:border-ink/25",
         lift && "hover:-translate-y-1.5 hover:shadow-[0_18px_40px_-24px_rgba(13,23,48,0.45)]",
         EASE,
-        layout === "row" ? "gap-4 p-5" : "flex-col gap-4 p-6 sm:p-7",
+        layout === "row" ? "gap-4 rounded-2xl p-5" : "flex-col gap-4 rounded-3xl p-6 sm:p-7",
         className,
       )}
     >
@@ -52,8 +52,8 @@ export function FlowCard({
       <div className="min-w-0">
         <Title
           className={cn(
-            "mb-2 font-display leading-snug font-bold text-ink",
-            size === "sm" ? "text-lg" : "text-lg sm:text-xl",
+            "mb-2 font-display leading-snug font-semibold text-ink",
+            size === "sm" ? "text-lg" : "text-xl",
           )}
         >
           {title}

@@ -21,13 +21,13 @@ const TILES: {
   left: number;
   tone: string;
 }[] = [
-  { label: "IIT MADRAS", icon: "library", top: 12, left: 30, tone: "text-pitch" },
-  { label: "SCALER", icon: "layers", top: 22, left: 76, tone: "text-data" },
-  { label: "DATA", icon: "chart-column", top: 40, left: 18, tone: "text-data" },
-  { label: "CRICKET", icon: "cricket-helmet", top: 50, left: 60, tone: "text-sunset" },
-  { label: "TEACHING", icon: "graduation-cap", top: 66, left: 26, tone: "text-pitch" },
+  { label: "IIT Madras", icon: "library", top: 12, left: 30, tone: "text-pitch" },
+  { label: "Scaler", icon: "layers", top: 22, left: 76, tone: "text-data" },
+  { label: "Data", icon: "chart-column", top: 40, left: 18, tone: "text-data" },
+  { label: "Cricket", icon: "cricket-helmet", top: 50, left: 60, tone: "text-sunset" },
+  { label: "Teaching", icon: "graduation-cap", top: 66, left: 26, tone: "text-pitch" },
   { label: "ML", icon: "bot", top: 74, left: 78, tone: "text-data" },
-  { label: "ANALYTICS", icon: "chart-line", top: 90, left: 48, tone: "text-sunset" },
+  { label: "Analytics", icon: "chart-line", top: 90, left: 48, tone: "text-sunset" },
 ];
 
 const REPEL_RADIUS = 110;
@@ -103,7 +103,7 @@ function Tile({
             >
               <AnimatedIcon icon={tile.icon} size={16} />
             </span>
-            <span className="font-mono text-[10px] font-bold tracking-widest whitespace-nowrap text-ink uppercase sm:text-xs">
+            <span className="font-body text-meta font-semibold whitespace-nowrap text-ink">
               {tile.label}
             </span>
           </motion.div>

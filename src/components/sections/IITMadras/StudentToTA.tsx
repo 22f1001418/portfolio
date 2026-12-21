@@ -9,13 +9,13 @@ export function StudentToTA() {
 
   return (
     <div className="border-t border-ink/10 pt-8">
-      <p className="font-display text-xl leading-snug font-bold text-ink md:text-2xl">
+      <p className="font-serif text-2xl leading-snug text-ink md:text-[1.625rem]">
         Joined IIT Madras to learn Data Science.
         <br />
         Somehow ended up explaining Data Science.
       </p>
 
-      <p className="mt-5 flex flex-wrap items-center gap-2 font-mono text-xs tracking-widest text-ink-muted uppercase">
+      <p className="mt-5 flex flex-wrap items-center gap-2 font-mono text-meta text-ink-muted">
         <span>student</span>
         <span aria-hidden="true" className="text-data">
           →

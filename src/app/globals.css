@@ -22,11 +22,44 @@
   --color-mist: #eceef3; /* pale cool gray, card/panel surfaces */
   --color-blush: #ffead6; /* soft saffron tint */
 
-  /* Fonts */
-  --font-display: var(--font-space-grotesk), "Space Grotesk", sans-serif;
-  --font-body: var(--font-geist), "Geist", sans-serif;
-  --font-mono: var(--font-jetbrains-mono), "JetBrains Mono", monospace;
-  --font-serif: var(--font-instrument-serif), "Instrument Serif", Georgia, serif;
+  /* Fonts: one family, four jobs.
+     Sans (display, body) = headings and reading text. Serif = section intros and quotes, 20px and up.
+     Mono = numbers, dates and tags. Pixel = the live score and lab plates only. */
+  --font-display: var(--font-geist-sans), system-ui, sans-serif;
+  --font-body: var(--font-geist-sans), system-ui, sans-serif;
+  --font-serif: var(--font-geist-serif-regular), Georgia, serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --font-pixel: var(--font-geist-pixel-square), var(--font-geist-mono), monospace;
+
+  /* Type scale. Every step is the square root of the golden ratio (×1.272), so two steps are a full 1.618:
+     13, 16, 21, 26, 34, 43, 55, 69, 89. The default Tailwind names point at it; 15 and 18 are for reading text only. */
+  --text-xs: 0.8125rem;
+  --text-sm: 0.9375rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.3125rem;
+  --text-2xl: 1.625rem;
+  --text-3xl: 2.125rem;
+  --text-4xl: 2.6875rem;
+  --text-5xl: 3.4375rem;
+  --text-6xl: 4.3125rem;
+  /* The same steps by the job they do. */
+  --text-meta: 0.8125rem;
+  --text-meta--line-height: 1.5;
+  --text-lede: 1.3125rem;
+  --text-lede--line-height: 1.5;
+  --text-sub: 2.125rem;
+  --text-sub--line-height: 1.1;
+
+  /* Section rhythm: the same Fibonacci steps, in px. */
+  --spacing-f13: 13px;
+  --spacing-f21: 21px;
+  --spacing-f34: 34px;
+  --spacing-f55: 55px;
+  --spacing-f89: 89px;
+
+  /* Golden rectangle */
+  --aspect-golden: 1.618 / 1;
 }
 
 html,

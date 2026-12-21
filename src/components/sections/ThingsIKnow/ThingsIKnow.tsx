@@ -18,9 +18,9 @@ export function ThingsIKnow() {
   return (
     <section
       id="things-i-know"
-      className="mx-auto max-w-[1200px] scroll-mt-24 px-5 py-20 sm:px-8 md:px-16 md:py-28"
+      className="mx-auto max-w-[1200px] scroll-mt-24 px-5 py-f55 sm:px-8 md:px-16 md:py-f89"
     >
-      <Reveal className="mb-12 max-w-2xl md:mb-14">
+      <Reveal className="mb-f34 max-w-2xl md:mb-f55">
         <EditorialHeading>Things I&apos;ve learned to make computers do.</EditorialHeading>
       </Reveal>
 
@@ -28,9 +28,9 @@ export function ThingsIKnow() {
         <SkillFolders />
       </Reveal>
 
-      <div className="mt-16 border-t border-ink/10 pt-12">
-        <Reveal className="mb-10">
-          <h3 className="font-display text-2xl font-bold text-ink sm:text-3xl">How I work</h3>
+      <div className="mt-f55 border-t border-ink/10 pt-f34">
+        <Reveal className="mb-f21">
+          <h3 className="font-display text-2xl font-semibold tracking-[-0.03em] text-ink">How I work</h3>
         </Reveal>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {workingTraits.map((trait, i) => (

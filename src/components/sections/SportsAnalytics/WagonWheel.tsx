@@ -91,13 +91,13 @@ export function WagonWheel() {
   const draw = inView || reducedMotion;
 
   return (
-    <div className="grid grid-cols-1 gap-10 rounded-[28px] bg-paper/[0.035] p-5 ring-1 ring-paper/10 sm:p-8 md:grid-cols-[minmax(0,380px)_minmax(0,1fr)] md:gap-12 lg:p-10">
+    <div className="grid grid-cols-1 gap-f34 border-t border-paper/10 pt-f34 md:grid-cols-[minmax(0,1fr)_minmax(0,1.618fr)] md:gap-f55">
       <div className="flex flex-col items-center gap-5">
       <div
         ref={wheelRef}
         onPointerMove={pickFromPointer}
         onPointerDown={pickFromPointer}
-        className="relative aspect-square w-full max-w-[340px] shrink-0 cursor-crosshair touch-pan-y"
+        className="relative aspect-square w-full max-w-[280px] shrink-0 cursor-crosshair touch-pan-y"
       >
         <svg
           viewBox={`0 0 ${SIZE} ${SIZE}`}
@@ -285,8 +285,8 @@ export function WagonWheel() {
           </span>
         </div>
 
-        <p className="mt-8 flex items-baseline gap-3">
-          <span className="font-display text-[clamp(3.5rem,8vw,5.5rem)] leading-[0.85] font-bold tracking-tight text-paper tabular-nums">
+        <p className="mt-f21 flex items-baseline gap-3">
+          <span className="font-display text-[clamp(3rem,6vw,4.25rem)] leading-[0.85] font-bold tracking-tight text-paper tabular-nums">
             {totals.runs}
           </span>
           <span className="font-body text-base text-paper/60">
@@ -294,13 +294,13 @@ export function WagonWheel() {
           </span>
         </p>
 
-        <dl className="mt-8 grid grid-cols-3 divide-x divide-paper/10 border-y border-paper/10">
+        <dl className="mt-f21 grid grid-cols-3 divide-x divide-paper/10 border-y border-paper/10">
           {[
             { label: "Strike rate", value: totals.strikeRate.toFixed(1) },
             { label: "From boundaries", value: `${Math.round(totals.boundaryShare)}%` },
             { label: "Dot balls", value: String(totals.dots) },
           ].map((stat, i) => (
-            <div key={stat.label} className={cn("py-4", i === 0 ? "pr-4" : "px-4")}>
+            <div key={stat.label} className={cn("py-3", i === 0 ? "pr-4" : "px-4")}>
               <dd className="font-display text-2xl leading-none font-bold text-paper tabular-nums sm:text-[28px]">
                 {stat.value}
               </dd>
@@ -309,7 +309,7 @@ export function WagonWheel() {
           ))}
         </dl>
 
-        <div className="mt-7">
+        <div className="mt-f21">
           <p className="mb-3 font-body text-sm text-paper/60">Where the runs came from</p>
           <div className="flex h-2.5 gap-0.5 overflow-hidden rounded-full bg-paper/10">
             {totals.split.map((part) =>
@@ -335,7 +335,7 @@ export function WagonWheel() {
           </ul>
         </div>
 
-        <div className="mt-auto min-h-[88px] border-t border-paper/10 pt-5 max-md:mt-8">
+        <div className="mt-f21 min-h-[72px] border-t border-paper/10 pt-4">
           {active ? (
             <motion.div
               key={activeIndex}
