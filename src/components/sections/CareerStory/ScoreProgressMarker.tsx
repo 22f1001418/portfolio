@@ -1,6 +1,6 @@
 "use client";
 
-import { motion, useMotionValueEvent, useScroll, useTransform } from "framer-motion";
+import { motion, useScroll, useTransform } from "framer-motion";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { CricketBall } from "@/components/animate-ui/icons/cricket";
 import { useReducedMotion } from "@/lib/useReducedMotion";
@@ -20,10 +20,11 @@ export function ScoreProgressMarker({
     if (!container) return;
     const markers = container.querySelectorAll<HTMLElement>("[data-rail-marker]");
     if (markers.length < 2) return;
-    const base = container.getBoundingClientRect().top;
+    // Offsets, not screen positions: they ignore the slide-in on the cards, so one measurement holds.
     const centre = (el: HTMLElement) => {
-      const r = el.getBoundingClientRect();
-      return r.top + r.height / 2 - base;
+      let y = el.offsetHeight / 2;
+      for (let n: HTMLElement | null = el; n && n !== container; n = n.offsetParent as HTMLElement | null) y += n.offsetTop;
+      return y;
     };
     const top = centre(markers[0]);
     const bottom = centre(markers[markers.length - 1]);
@@ -42,11 +43,6 @@ export function ScoreProgressMarker({
     ro.observe(container);
     return () => ro.disconnect();
   }, [containerRef, measure]);
-
-  // Cards slide in as they reveal, which moves the markers a little —
-  // re-measure while scrolling so the line always meets them exactly.
-  const { scrollY } = useScroll();
-  useMotionValueEvent(scrollY, "change", measure);
 
   const { scrollYProgress } = useScroll({
     target: railRef,

@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { PauseOffscreen } from "@/components/primitives/PauseOffscreen";
 import { scrapbook } from "@/content/scrapbook";
 
 /** Classic album photo corner — the little paper pocket a print slides into. */
@@ -14,7 +15,7 @@ function PhotoCorner({ className }: { className: string }) {
 /** The scrapbook strip: prints mounted on cream album card with photo corners, captions in an italic serif… */
 export function ScrapbookMarquee() {
   return (
-    <div className="relative left-1/2 w-screen -translate-x-1/2 overflow-hidden py-8 [mask-image:linear-gradient(to_right,transparent,black_6%,black_94%,transparent)]">
+    <PauseOffscreen className="relative left-1/2 w-screen -translate-x-1/2 overflow-hidden py-8 [mask-image:linear-gradient(to_right,transparent,black_6%,black_94%,transparent)]">
       <div className="group flex w-max items-center gap-6 animate-[marquee_70s_linear_infinite] hover:[animation-play-state:paused] motion-reduce:animate-none sm:gap-10">
         {[0, 1].map((set) => (
           <div key={set} className="flex items-center gap-6 pr-6 sm:gap-10 sm:pr-10" aria-hidden={set === 1}>
@@ -46,6 +47,6 @@ export function ScrapbookMarquee() {
           </div>
         ))}
       </div>
-    </div>
+    </PauseOffscreen>
   );
 }

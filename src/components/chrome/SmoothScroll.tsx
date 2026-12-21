@@ -51,9 +51,9 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
     <ReactLenis
       root
       options={{
-        // Lower is a longer, softer glide.
-        lerp: 0.055,
-        wheelMultiplier: 0.95,
+        // Lower glides for longer, but below this the page visibly trails the wheel.
+        lerp: 0.075,
+        wheelMultiplier: 1,
         smoothWheel: true,
         syncTouch: false,
         anchors: { offset: -24, duration: 1.6, easing: easeInOut },

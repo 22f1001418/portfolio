@@ -1,7 +1,6 @@
 "use client";
 
-import { motion } from "framer-motion";
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 
 const COLORS = [
   "var(--color-ball)",
@@ -22,7 +21,7 @@ type Piece = {
   duration: number;
 };
 
-/** A one-shot burst of paper from the centre of its positioned parent. */
+/** A one-shot burst of paper from the centre of its positioned parent. CSS moves the pieces, so it never holds up a scroll. */
 export function Confetti({
   count = 44,
   spread = 1,
@@ -55,18 +54,20 @@ export function Confetti({
   return (
     <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-visible">
       {pieces.map((piece, i) => (
-        <motion.span
+        <span
           key={i}
-          initial={{ opacity: 1, x: 0, y: 0, rotate: 0, scale: 1 }}
-          animate={{ opacity: [1, 1, 0], x: piece.x, y: piece.y, rotate: piece.rotate, scale: 0.8 }}
-          transition={{ duration: piece.duration, delay: piece.delay, ease: [0.15, 0.6, 0.4, 1] }}
-          style={{
-            width: piece.w,
-            height: piece.h,
-            backgroundColor: piece.color,
-            borderRadius: 1.5,
-          }}
-          className="absolute top-1/2 left-1/2 block"
+          style={
+            {
+              "--to": `translate(${piece.x}px, ${piece.y}px) rotate(${piece.rotate}deg) scale(0.8)`,
+              animationDuration: `${piece.duration}s`,
+              animationDelay: `${piece.delay}s`,
+              width: piece.w,
+              height: piece.h,
+              backgroundColor: piece.color,
+              borderRadius: 1.5,
+            } as CSSProperties
+          }
+          className="confetti absolute top-1/2 left-1/2 block"
         />
       ))}
     </div>

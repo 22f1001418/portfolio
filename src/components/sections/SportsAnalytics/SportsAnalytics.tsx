@@ -1,5 +1,4 @@
 import dynamic from "next/dynamic";
-import { AnimatedIcon, type IconName } from "@/components/icons/AnimatedIcon";
 import { EditorialHeading } from "@/components/primitives/EditorialHeading";
 import { Reveal } from "@/components/primitives/Reveal";
 import { HiddenEighteen } from "@/components/sections/SportsAnalytics/HiddenEighteen";
@@ -11,11 +10,7 @@ const WagonWheel = dynamic(
 );
 
 /** Where the cricket interest is pointed: the kinds of questions sports analytics answers. */
-const FOCUS: { icon: IconName; label: string }[] = [
-  { icon: "trending-up", label: "Player performance" },
-  { icon: "users", label: "Match-ups" },
-  { icon: "chart-line", label: "Win probability" },
-];
+const FOCUS = ["Player performance", "Match-ups", "Win probability"];
 
 /** Cricket, read like an analyst: the intent up top, one analysis panel, and the joke kept as a footnote. */
 export function SportsAnalytics() {
@@ -48,13 +43,10 @@ export function SportsAnalytics() {
             <ul className="mt-f13 flex flex-wrap gap-2" aria-label="Where it's headed">
               {FOCUS.map((f) => (
                 <li
-                  key={f.label}
-                  className="inline-flex items-center gap-2 rounded-full bg-paper/[0.06] py-1.5 pr-3.5 pl-2.5 font-body text-sm text-paper/85 ring-1 ring-paper/12"
+                  key={f}
+                  className="inline-flex items-center gap-2 rounded-full bg-paper/[0.06] px-3.5 py-1.5 font-body text-sm text-paper/85 ring-1 ring-paper/12"
                 >
-                  <span className="text-energy">
-                    <AnimatedIcon icon={f.icon} size={15} />
-                  </span>
-                  {f.label}
+                  {f}
                 </li>
               ))}
             </ul>

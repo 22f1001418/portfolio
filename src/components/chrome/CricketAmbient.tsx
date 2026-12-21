@@ -1,6 +1,7 @@
 "use client";
 
 import { motion, useScroll, useTransform, type MotionValue } from "framer-motion";
+import { useSyncExternalStore, type CSSProperties } from "react";
 import {
   CricketBall,
   CricketBat,
@@ -22,6 +23,14 @@ const ITEMS = [
   { Icon: CupTrophy, top: "40%", left: "72%", size: 30, depth: 80, rot: 6 },
 ] as const;
 
+const WIDE = "(min-width: 768px)";
+const isWide = () => window.matchMedia(WIDE).matches;
+function subscribe(onChange: () => void) {
+  const mql = window.matchMedia(WIDE);
+  mql.addEventListener("change", onChange);
+  return () => mql.removeEventListener("change", onChange);
+}
+
 function Drifter({
   item,
   index,
@@ -40,21 +49,27 @@ function Drifter({
       className="absolute text-pitch will-change-transform"
       style={{ top: item.top, left: item.left, y: still ? 0 : y, rotate: item.rot, opacity: 0.07 }}
     >
-      <motion.div
-        animate={still ? undefined : { y: [0, -10, 0], rotate: [0, 4, 0] }}
-        transition={{ duration: 9 + index * 1.5, repeat: Infinity, ease: "easeInOut" }}
+      <div
+        className="drift"
+        style={{ "--drift-y": "-10px", "--drift-rot": "4deg", "--drift-time": `${9 + index * 1.5}s` } as CSSProperties}
       >
         <Icon size={item.size} />
-      </motion.div>
+      </div>
     </motion.div>
   );
 }
 
+/** Laptops and tablets only: on phones they were hidden but still running. */
 export function CricketAmbient() {
+  const wide = useSyncExternalStore(subscribe, isWide, () => false);
+  return wide ? <Icons /> : null;
+}
+
+function Icons() {
   const still = useReducedMotion();
   const { scrollYProgress } = useScroll();
   return (
-    <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10 hidden overflow-hidden md:block">
+    <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
       {ITEMS.map((item, i) => (
         <Drifter key={i} item={item} index={i} still={still} scrollYProgress={scrollYProgress} />
       ))}
