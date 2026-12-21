@@ -38,7 +38,7 @@ export function ScrapbookMarquee() {
                   <PhotoCorner className="-right-1.5 -bottom-1.5 rotate-180" />
                   <PhotoCorner className="-bottom-1.5 -left-1.5 -rotate-90" />
                 </div>
-                <figcaption className="mt-3 max-w-56 font-serif text-base leading-tight text-ink/75 italic sm:text-lg">
+                <figcaption className="mt-3 max-w-56 font-serif text-lg leading-tight text-ink/80 sm:text-xl">
                   {item.caption}
                 </figcaption>
               </figure>

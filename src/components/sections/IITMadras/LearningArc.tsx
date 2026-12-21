@@ -17,12 +17,12 @@ export function LearningArc() {
       {/* Track: through the centres of the first and last stage. */}
       <span
         aria-hidden="true"
-        className="absolute top-5 bottom-5 left-5 w-[2px] -translate-x-1/2 bg-ink/10 sm:top-5 sm:right-[12.5%] sm:bottom-auto sm:left-[12.5%] sm:h-[2px] sm:w-auto sm:translate-x-0 sm:-translate-y-1/2"
+        className="absolute top-5 bottom-5 left-5 w-[2px] -translate-x-1/2 bg-ink/10 sm:top-5 sm:right-[calc(25%-20px)] sm:bottom-auto sm:left-5 sm:h-[2px] sm:w-auto sm:translate-x-0 sm:-translate-y-1/2"
       >
         <motion.span
           initial={{ scaleX: 0, scaleY: 0 }}
           whileInView={{ scaleX: 1, scaleY: 1 }}
-          viewport={{ once: true, margin: "-80px" }}
+          viewport={{ once: true, margin: "-80px 0px" }}
           transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] }}
           className="absolute inset-0 origin-top bg-pitch sm:origin-left"
         />
@@ -31,12 +31,12 @@ export function LearningArc() {
       {STAGES.map((stage, i) => (
         <li
           key={stage.label}
-          className="relative flex items-center gap-4 sm:flex-col sm:gap-3 sm:text-center"
+          className="relative flex items-center gap-4 sm:flex-col sm:items-start sm:gap-3"
         >
           <motion.span
             initial={{ scale: 0.6, opacity: 0 }}
             whileInView={{ scale: 1, opacity: 1 }}
-            viewport={{ once: true, margin: "-80px" }}
+            viewport={{ once: true, margin: "-80px 0px" }}
             transition={{ delay: 0.15 + i * 0.25, type: "spring", stiffness: 300, damping: 20 }}
             className={
               i === STAGES.length - 1
@@ -46,7 +46,7 @@ export function LearningArc() {
           >
             <AnimatedIcon icon={stage.icon} size={18} />
           </motion.span>
-          <span className="font-mono text-xs tracking-widest text-ink uppercase sm:max-w-[12ch] sm:text-sm">
+          <span className="font-body text-base font-semibold text-ink">
             {stage.label}
           </span>
         </li>

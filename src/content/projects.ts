@@ -1,6 +1,7 @@
 import type { Project, ProjectCategory } from "@/types/content";
 
-// Every project on the site. Sourced from each repo's README on github.com/22f1001418
+// Every write-up on the site. Entries marked `lab` are listed under Labs (lab.ts), the rest under Projects.
+// Sourced from each repo's README on github.com/22f1001418
 // (and, for the two analytics roles, from experience.ts). Don't add numbers a README doesn't state.
 
 export const projectCategories: { id: ProjectCategory; label: string }[] = [
@@ -13,28 +14,29 @@ export const projectCategories: { id: ProjectCategory; label: string }[] = [
 
 const GH = "https://github.com/22f1001418";
 
-export const projects: Project[] = [
+const writeUps: Project[] = [
   // ─────────────────────────────────────────────── Machine learning
   {
     slug: "hif-fault-detection",
     title: "Fault Detection in Transmission Lines",
+    short: "Finds hidden power-line faults with a small CNN.",
     tagline:
       "Catching high-impedance faults in power lines with wavelet features and a 1D CNN.",
     category: "ml",
     kind: "Academic",
     year: "2025",
-    icon: "chart-line",
+    icon: "audio-waveform",
     repo: `${GH}/Integrating-WPA-and-CNN-for-HIF-detection`,
     overview: [
       "High-impedance faults are the quiet kind of failure on a transmission line: the current barely changes, so ordinary protection relays often miss them, and a downed line can stay live.",
       "I built an end-to-end diagnostic pipeline that takes raw current signals and decides whether the line is healthy or faulty, by finding the one statistical signature that separates the two and handing it to a small convolutional network.",
     ],
     flow: [
-      { label: "Simulate", detail: "Simulink model generates normal and fault current signals" },
-      { label: "Chunk", detail: "Signals cut into 2,000-sample windows, 10 ms each" },
-      { label: "Decompose", detail: "3-level wavelet packet decomposition per window" },
-      { label: "Select", detail: "ANOVA, Bhattacharyya distance and t-test pick the feature" },
-      { label: "Classify", detail: "1D CNN labels each window normal or faulty" },
+      { icon: "audio-waveform", label: "Simulate", detail: "Simulink model generates normal and fault current signals" },
+      { icon: "clip-split", label: "Chunk", detail: "Signals cut into 2,000-sample windows, 10 ms each" },
+      { icon: "dendrogram", label: "Decompose", detail: "3-level wavelet packet decomposition per window" },
+      { icon: "filter", label: "Select", detail: "ANOVA, Bhattacharyya distance and t-test pick the feature" },
+      { icon: "data-labeling", label: "Classify", detail: "1D CNN labels each window normal or faulty" },
     ],
     built: [
       "A Simulink model of the transmission line and HIF unit to generate labelled current signals for both conditions.",
@@ -62,22 +64,23 @@ export const projects: Project[] = [
   {
     slug: "system-threat-forecast",
     title: "System Threat Forecast",
+    short: "Predicts at-risk computers. 49th of 1,500+ on Kaggle.",
     tagline: "Predicting which computers are most likely to be compromised, on a Kaggle leaderboard.",
     category: "ml",
     kind: "Coursework",
     year: "2025",
-    icon: "search",
+    icon: "shield-alert",
     repo: `${GH}/Machine-Learning-Project---System-Threat-Forecast`,
     overview: [
       "A classification problem from a Kaggle competition: given a machine's hardware, software and configuration profile, predict whether it is at high risk of a security compromise.",
       "The dataset was wide and noisy, with 76 features over 100,000 rows. Most of the work went into preparing it properly and comparing model families honestly against each other.",
     ],
     flow: [
-      { label: "Explore", detail: "Profile 76 features across 100,000 systems" },
-      { label: "Prepare", detail: "Clean, encode and scale the mixed-type columns" },
-      { label: "Experiment", detail: "SGD, Naive Bayes, Random Forest, HistGradientBoosting" },
-      { label: "Tune", detail: "Compare on held-out data, keep the strongest" },
-      { label: "Submit", detail: "Score on the competition leaderboard" },
+      { icon: "database-search", label: "Explore", detail: "Profile 76 features across 100,000 systems" },
+      { icon: "data-cleaning", label: "Prepare", detail: "Clean, encode and scale the mixed-type columns" },
+      { icon: "flask", label: "Experiment", detail: "SGD, Naive Bayes, Random Forest, HistGradientBoosting" },
+      { icon: "sliders", label: "Tune", detail: "Compare on held-out data, keep the strongest" },
+      { icon: "leaderboard", label: "Submit", detail: "Score on the competition leaderboard" },
     ],
     built: [
       "Exploratory analysis of a 76-feature dataset to find leakage, missing patterns and high-cardinality columns.",
@@ -103,23 +106,24 @@ export const projects: Project[] = [
   {
     slug: "visualization-orchestrator",
     title: "Visualization Orchestrator",
+    short: "Turns lecture scripts into interactive visuals.",
     tagline:
       "Two AI agents read a lecture script and turn it into ready-to-embed interactive visualizations.",
     category: "ai",
     kind: "Personal",
     year: "2026",
-    icon: "sparkles",
+    icon: "ai-agent",
     repo: `${GH}/Universal-visualizer`,
     overview: [
       "Writing a lecture is one job; building an interactive visualization for every tricky idea in it is another, and it rarely gets done. This tool does the second job from the first.",
       "Upload a HackMD lecture script and one agent finds the spots where a beginner would benefit from seeing something move. A second agent proposes five ways to show each one. Pick one and the system builds it, publishes it, and tells you exactly which sentence to embed it after.",
     ],
     flow: [
-      { label: "Upload", detail: "A HackMD .md lecture script and its track" },
-      { label: "Agent A", detail: "Extracts 3–7 topics where a visual helps" },
-      { label: "Agent B", detail: "Suggests 5 distinct visualization approaches each" },
-      { label: "Build", detail: "Subprocess generates a self-contained index.html" },
-      { label: "Publish", detail: "Pushed to GitHub, embed manifest returned" },
+      { icon: "file-up", label: "Upload", detail: "A HackMD .md lecture script and its track" },
+      { icon: "ai-agent", label: "Agent A", detail: "Extracts 3–7 topics where a visual helps" },
+      { icon: "suggestions", label: "Agent B", detail: "Suggests 5 distinct visualization approaches each" },
+      { icon: "hammer", label: "Build", detail: "Subprocess generates a self-contained index.html" },
+      { icon: "rocket-launch", label: "Publish", detail: "Pushed to GitHub, embed manifest returned" },
     ],
     built: [
       "A FastAPI backend that runs the job: upload, topic extraction, suggestions, builds and publishing.",
@@ -144,23 +148,24 @@ export const projects: Project[] = [
   {
     slug: "vyaparai",
     title: "VyaparAI",
+    short: "Runs a small shop, with bills made by camera.",
     tagline:
       "An AI-assisted operations platform for small retail stores: billing, stock, credit and reports in one place.",
     category: "ai",
-    kind: "Personal",
+    kind: "Coursework",
     year: "2026",
-    icon: "rocket",
+    icon: "store",
     repo: `${GH}/Claude-Wrappers`,
     overview: [
-      "Small stores still run on notebooks, memory and a handful of disconnected apps. VyaparAI pulls billing, inventory, customer credit, reminders and reporting into a single system an owner and their cashiers can share.",
+      "Small stores still run on notebooks, memory and a handful of disconnected apps. VyaparAI pulls billing, inventory, customer credit, reminders and reporting into a single system an owner and their cashiers can share. Built by Team ENIGMA for the Software Engineering project at IIT Madras.",
       "The headline feature is camera billing: point a webcam at the counter, a YOLO model recognises products, and the bill builds itself with live bounding boxes on screen.",
     ],
     flow: [
-      { label: "Next.js app", detail: "REST and Socket.IO requests from the store UI" },
-      { label: "Flask API", detail: "Auth, billing, inventory, credit, chatbot" },
-      { label: "YOLO", detail: "Recognises products from the camera feed" },
-      { label: "Celery + Redis", detail: "Emails, exports, reminders, daily reports" },
-      { label: "SQLite", detail: "Stores the shop's data" },
+      { icon: "store", label: "Next.js app", detail: "REST and Socket.IO requests from the store UI" },
+      { icon: "api", label: "Flask API", detail: "Auth, billing, inventory, credit, chatbot" },
+      { icon: "scan-frame", label: "YOLO", detail: "Recognises products from the camera feed" },
+      { icon: "task-queue", label: "Celery + Redis", detail: "Emails, exports, reminders, daily reports" },
+      { icon: "database", label: "SQLite", detail: "Stores the shop's data" },
     ],
     built: [
       "Scan-to-bill with live camera detection, streaming bounding boxes to the browser over Socket.IO.",
@@ -181,22 +186,23 @@ export const projects: Project[] = [
   {
     slug: "interviewiq",
     title: "InterviewIQ",
+    short: "Coaches mock interviews and remembers every answer.",
     tagline: "A mock-interview coach agent that scores answers with tools and remembers the whole session.",
     category: "ai",
     kind: "Teaching",
     year: "2026",
-    icon: "message",
+    icon: "message-reply",
     repo: `${GH}/InterviewIQ`,
     overview: [
       "A capstone I designed for AI engineering learners, with a full reference solution. The agent reads a candidate's answer to an interview question, decides which evaluation tools apply, and turns their results into short, encouraging feedback.",
       "The hard part is memory: it has to answer “how am I doing?” or “what's my weakest area?” at any point, using real aggregation across every answer, not just the last one.",
     ],
     flow: [
-      { label: "Answer", detail: "Candidate responds to a question from the bank" },
-      { label: "Pick tools", detail: "Agent decides which evaluators are relevant" },
-      { label: "Evaluate", detail: "Filler words, STAR structure, relevance score" },
-      { label: "Remember", detail: "Every evaluation stored for the session" },
-      { label: "Report", detail: "Average score and the named weakest area" },
+      { icon: "message-reply", label: "Answer", detail: "Candidate responds to a question from the bank" },
+      { icon: "toolbox", label: "Pick tools", detail: "Agent decides which evaluators are relevant" },
+      { icon: "gauge", label: "Evaluate", detail: "Filler words, STAR structure, relevance score" },
+      { icon: "brain", label: "Remember", detail: "Every evaluation stored for the session" },
+      { icon: "file-chart", label: "Report", detail: "Average score and the named weakest area" },
     ],
     built: [
       "Three rule-based tools returning structured results: filler-word detection, STAR-structure check and a 0–100 relevance score.",
@@ -216,23 +222,24 @@ export const projects: Project[] = [
   {
     slug: "shipment-exception-desk",
     title: "Shipment Exception Desk",
+    short: "Sorts delayed, damaged and lost parcels.",
     tagline:
       "Automated triage for delayed, damaged and lost shipments, built with LangChain chains and plain business rules.",
     category: "ai",
     kind: "Teaching",
     year: "2026",
-    icon: "compass",
+    icon: "package-lost",
     repo: `${GH}/Shipment-Desk`,
     overview: [
       "A hands-on LangChain project I designed for learners. A fictional logistics company has analysts reading every exception report by hand, and applying the compensation rules inconsistently.",
       "The system classifies each report, calculates compensation per policy, and either resolves it automatically with a drafted customer email or escalates it to a manager with an internal note.",
     ],
     flow: [
-      { label: "Report", detail: "Customer files a shipment exception" },
-      { label: "Classify", detail: "LLM chain labels delayed, damaged, lost or unknown" },
-      { label: "Compensate", detail: "Rule-based calculator returns a structured amount" },
-      { label: "Decide", detail: "Escalate above threshold or when unknown" },
-      { label: "Draft", detail: "Customer email or manager note" },
+      { icon: "package-lost", label: "Report", detail: "Customer files a shipment exception" },
+      { icon: "data-labeling", label: "Classify", detail: "LLM chain labels delayed, damaged, lost or unknown" },
+      { icon: "calculator", label: "Compensate", detail: "Rule-based calculator returns a structured amount" },
+      { icon: "fork-in-path", label: "Decide", detail: "Escalate above threshold or when unknown" },
+      { icon: "mail-edit", label: "Draft", detail: "Customer email or manager note" },
     ],
     built: [
       "Three LangChain chains using the prompt | model | parser pattern: classify, escalate and draft email.",
@@ -251,22 +258,25 @@ export const projects: Project[] = [
   },
   {
     slug: "shopbuddy-agent",
+    lab: true,
     title: "ShopBuddy",
+    short: "A support agent in plain Python.",
     tagline: "Build a real customer-support AI agent in 30 minutes, in plain Python, without a framework.",
     category: "ai",
     kind: "Teaching",
     year: "2026",
-    icon: "bot",
+    icon: "message-text",
     repo: `${GH}/Ease-it-with-AI-agents`,
+    live: "https://22f1001418.github.io/Ease-it-with-AI-agents/",
     overview: [
       "A live-class build for a made-up Indian store called Kart, inspired by how real companies run AI support. Four scripts take the class from a chatbot that bluffs to an agent that actually issues refunds, remembers customers and follows guardrails.",
       "Everything is plain Python: one JSON file as the database, one as memory, free API keys, no LangChain or LangGraph, so every moving part is visible.",
     ],
     flow: [
-      { label: "Chatbot", detail: "Talks, but can't check or do anything" },
-      { label: "Tools", detail: "Think, act, observe loop with real functions" },
-      { label: "Memory", detail: "Facts saved to JSON, recalled next session" },
-      { label: "Guardrails", detail: "Human approval, audit log, model fallback" },
+      { icon: "message-text", label: "Chatbot", detail: "Talks, but can't check or do anything" },
+      { icon: "wrench", label: "Tools", detail: "Think, act, observe loop with real functions" },
+      { icon: "brain", label: "Memory", detail: "Facts saved to JSON, recalled next session" },
+      { icon: "shield-check", label: "Guardrails", detail: "Human approval, audit log, model fallback" },
     ],
     built: [
       "A small LLM client that tries Groq first and falls back to Gemini automatically over plain HTTP.",
@@ -287,14 +297,15 @@ export const projects: Project[] = [
   // ─────────────────────────────────────────────── Teaching tools
   {
     slug: "pylens",
-    preview: { src: "/work/pylens.png", width: 1440, height: 900 },
+    preview: { src: "/work/pylens-explain.png", width: 1440, height: 900 },
     title: "PyLens",
+    short: "A Python IDE you can scrub back and forth.",
     tagline:
       "A teaching-first Python IDE that runs in the browser and lets you scrub back and forth through execution.",
-    category: "teaching",
+    category: "product",
     kind: "Personal",
     year: "2026",
-    icon: "terminal",
+    icon: "code",
     repo: `${GH}/Python-Visualizer---Scaler`,
     live: "https://scaler-pylens.vercel.app",
     overview: [
@@ -302,11 +313,11 @@ export const projects: Project[] = [
       "Its default Explain mode is deliberately not a diagram: it shows each line with the values filled in, one sentence about what happens, and what just changed. The faithful memory diagrams are there in Inspect mode for later.",
     ],
     flow: [
-      { label: "Write", detail: "Code in a CodeMirror editor" },
-      { label: "Run", detail: "Real CPython via Pyodide in a Web Worker" },
-      { label: "Trace", detail: "sys.settrace records every step once" },
-      { label: "Scrub", detail: "Drag through the timeline, forwards or back" },
-      { label: "Lens", detail: "Explain or Inspect views of the same step" },
+      { icon: "code", label: "Write", detail: "Code in a CodeMirror editor" },
+      { icon: "terminal-play", label: "Run", detail: "Real CPython via Pyodide in a Web Worker" },
+      { icon: "steps", label: "Trace", detail: "sys.settrace records every step once" },
+      { icon: "transcript-scrubber", label: "Scrub", detail: "Drag through the timeline, forwards or back" },
+      { icon: "eye", label: "Lens", detail: "Explain or Inspect views of the same step" },
     ],
     built: [
       "Client-side Python on WebAssembly: no execution server to secure and no per-student cost.",
@@ -333,13 +344,15 @@ export const projects: Project[] = [
   },
   {
     slug: "pandas-visualizer",
+    lab: true,
     preview: { src: "/work/pandas-visualizer.png", width: 1440, height: 900 },
     title: "Pandas Visualizer",
+    short: "25 animated lessons on a real DataFrame.",
     tagline: "25 animated lessons that show pandas operations happening on a real DataFrame.",
     category: "teaching",
     kind: "Personal",
     year: "2026",
-    icon: "layout-dashboard",
+    icon: "table",
     repo: `${GH}/pandas-visualizer`,
     live: "https://pandas-vision.vercel.app",
     overview: [
@@ -347,11 +360,11 @@ export const projects: Project[] = [
       "It covers general pandas from creating a DataFrame through to stack, unstack and MultiIndex. Each lesson has a What, Why and How framing, the classic mistake for that topic, takeaways and two self-check questions.",
     ],
     flow: [
-      { label: "Lesson", detail: "Hand-authored array of animation steps" },
-      { label: "Engine", detail: "Mini DataFrame engine computes real results" },
-      { label: "Animate", detail: "FLIP layout moves rows to their new place" },
-      { label: "Highlight", detail: "The executing code fragment lights up" },
-      { label: "Check", detail: "Pitfall, takeaways and a quick quiz" },
+      { icon: "book-open", label: "Lesson", detail: "Hand-authored array of animation steps" },
+      { icon: "cpu", label: "Engine", detail: "Mini DataFrame engine computes real results" },
+      { icon: "motion-path", label: "Animate", detail: "FLIP layout moves rows to their new place" },
+      { icon: "highlighter", label: "Highlight", detail: "The executing code fragment lights up" },
+      { icon: "online-quiz", label: "Check", detail: "Pitfall, takeaways and a quick quiz" },
     ],
     built: [
       "25 lessons across foundations, selecting, cleaning, transforming, aggregating and reshaping, plus a cheat sheet and a pitfalls page.",
@@ -374,12 +387,14 @@ export const projects: Project[] = [
   },
   {
     slug: "querycanvas",
+    lab: true,
     title: "QueryCanvas",
+    short: "Watch SQL filter, group and join rows.",
     tagline: "An interactive SQL visualizer: step through queries and watch the rows react.",
     category: "teaching",
     kind: "Personal",
     year: "2026",
-    icon: "layers",
+    icon: "database",
     repo: `${GH}/QueryCanvas`,
     preview: { src: "/lab/querycanvas.png", width: 1440, height: 900 },
     overview: [
@@ -387,10 +402,10 @@ export const projects: Project[] = [
       "It walks through 11 core topics, from SELECT and WHERE to window functions and recursive CTEs, each on its own page with syntax-highlighted queries and colour-coded tables.",
     ],
     flow: [
-      { label: "Sample data", detail: "Small tables designed for interesting results" },
-      { label: "Steps", detail: "Each frame names the SQL and rows to highlight" },
-      { label: "Play", detail: "Step, play, pause or reset the animation" },
-      { label: "Result", detail: "The output table builds as you watch" },
+      { icon: "database", label: "Sample data", detail: "Small tables designed for interesting results" },
+      { icon: "steps", label: "Steps", detail: "Each frame names the SQL and rows to highlight" },
+      { icon: "play", label: "Play", detail: "Step, play, pause or reset the animation" },
+      { icon: "table", label: "Result", detail: "The output table builds as you watch" },
     ],
     built: [
       "11 topic pages: SELECT, WHERE, ORDER BY, aggregations, GROUP BY, JOINs, set operations, subqueries, CTEs, window functions and CASE WHEN.",
@@ -403,12 +418,14 @@ export const projects: Project[] = [
   },
   {
     slug: "numpy-visualizer",
+    lab: true,
     title: "NumPy Visualizer",
+    short: "NumPy operations, cell by cell.",
     tagline: "A cinematic, animation-first tool for seeing how NumPy operations work.",
     category: "teaching",
     kind: "Personal",
     year: "2026",
-    icon: "chart-column",
+    icon: "table",
     repo: `${GH}/Numpy-Visualizer`,
     preview: { src: "/lab/numpy-visualizer.png", width: 1440, height: 900 },
     overview: [
@@ -416,10 +433,10 @@ export const projects: Project[] = [
       "You can paste your own arrays in JSON, space-separated or CSV form, or double-click any cell to edit it, then watch the operation run on your data.",
     ],
     flow: [
-      { label: "Input", detail: "Paste an array or edit cells inline" },
-      { label: "Compute", detail: "Custom ndarray engine works out each step" },
-      { label: "Animate", detail: "Cells move, light up and combine" },
-      { label: "Explain", detail: "A sentence describing the current step" },
+      { icon: "table", label: "Input", detail: "Paste an array or edit cells inline" },
+      { icon: "calculator", label: "Compute", detail: "Custom ndarray engine works out each step" },
+      { icon: "motion-path", label: "Animate", detail: "Cells move, light up and combine" },
+      { icon: "message-text", label: "Explain", detail: "A sentence describing the current step" },
     ],
     built: [
       "9 operation pages: element-wise maths, matrix multiply, reshape and transpose, broadcasting, slicing, aggregations, stacking, sorting and cumulative ops.",
@@ -435,14 +452,16 @@ export const projects: Project[] = [
   // ─────────────────────────────────────────────── Products
   {
     slug: "jee-cbt-platform",
+    lab: true,
     preview: { src: "/work/jee-cbt-platform.png", width: 1440, height: 900 },
     title: "JEE CBT Practice Platform",
+    short: "JEE Main papers in the real exam interface.",
     tagline:
       "An exam-faithful practice platform for JEE Main with 62 past papers, analytics and spaced revision.",
     category: "product",
     kind: "Personal",
     year: "2026",
-    icon: "graduation-cap",
+    icon: "exam-timer-board",
     repo: `${GH}/jee-prep-platform`,
     live: "https://jee-prep-platform-plum.vercel.app",
     overview: [
@@ -450,11 +469,11 @@ export const projects: Project[] = [
       "Everything runs in the browser and is saved on the device. Once installed, it works offline.",
     ],
     flow: [
-      { label: "Take a test", detail: "NTA-style interface, +4 / −1 marking" },
-      { label: "Analyse", detail: "Time per question, chapters, causes of error" },
-      { label: "Mistake Book", detail: "Every wrong answer tagged with why" },
-      { label: "Revise", detail: "Spaced ladder of 1, 3, 7, 14, 30, 60 days" },
-      { label: "Estimate", detail: "Percentile from that shift's own table" },
+      { icon: "exam-timer-board", label: "Take a test", detail: "NTA-style interface, +4 / −1 marking" },
+      { icon: "file-chart", label: "Analyse", detail: "Time per question, chapters, causes of error" },
+      { icon: "mistake-notebook", label: "Mistake Book", detail: "Every wrong answer tagged with why" },
+      { icon: "calendar-repeat", label: "Revise", detail: "Spaced ladder of 1, 3, 7, 14, 30, 60 days" },
+      { icon: "data-distribution", label: "Estimate", detail: "Percentile from that shift's own table" },
     ],
     built: [
       "A question bank of 5,310 questions with answer keys and about 1,000 figures, loaded lazily.",
@@ -481,61 +500,25 @@ export const projects: Project[] = [
     ],
   },
   {
-    slug: "absurd-party-game",
-    preview: { src: "/work/absurd-party-game.png", width: 1440, height: 900 },
-    title: "ABSURD!!!",
-    tagline: "A ridiculous party game for friends in one room, each playing on their own phone.",
-    category: "product",
-    kind: "Personal",
-    year: "2026",
-    icon: "users",
-    repo: `${GH}/Ridiculuous-the-game`,
-    live: "https://ridiculuous-game.vercel.app",
-    overview: [
-      "One person starts a game and reads out a four-letter code, everyone joins from their phone, and about twenty seconds later somebody is standing up for no reason. Mobile-first, no accounts, no analytics.",
-      "The mechanics are inspired by a physical card game; every card, word, colour and line of code is original. Groups can also write their own decks.",
-    ],
-    flow: [
-      { label: "Host", detail: "Create a room and share the 4-letter code" },
-      { label: "Intent", detail: "A phone POSTs what the player did" },
-      { label: "Reducer", detail: "Server runs a pure rules function" },
-      { label: "Broadcast", detail: "New versioned state over server-sent events" },
-      { label: "Every phone", detail: "Shows the same game, always" },
-    ],
-    built: [
-      "A pure, heavily tested game engine with no React and no I/O.",
-      "Real-time multiplayer over server-sent events with a long-poll fallback.",
-      "A pluggable room store: in memory for development, Upstash Redis in production.",
-      "Custom decks stored on the phone that wrote them and uploaded only when that person hosts.",
-      "Hand-rolled CSS motion and Web Audio sound, with no animation or audio libraries.",
-    ],
-    decisions: [
-      {
-        title: "The server is the only authority",
-        body: "Clients never compute a rule. Every state carries a version number and anything not strictly newer is discarded, which makes duplicate messages and reconnect storms harmless.",
-      },
-    ],
-    stack: ["nextdotjs", "react", "typescript", "tailwindcss", "upstash", "redis", "vercel"],
-  },
-  {
     slug: "quizmaster",
     title: "QuizMaster",
+    short: "Timed quizzes, scores and daily reminders.",
     tagline: "A quiz practice platform, built twice: a Flask app, then a Vue SPA with background jobs.",
     category: "product",
     kind: "Coursework",
     year: "2025",
-    icon: "trophy",
+    icon: "online-quiz",
     repo: `${GH}/mad-2-quiz-master-v2`,
     overview: [
       "Built for the Modern Application Development courses at IIT Madras. Admins manage subjects, chapters, quizzes and questions. Students attempt timed quizzes and track their scores.",
       "Version 1 was a server-rendered Flask app. Version 2 rebuilt it as a REST API and a Vue single-page app, adding Celery jobs, Redis caching and rate limiting.",
     ],
     flow: [
-      { label: "Vue SPA", detail: "Dashboards for admins and students" },
-      { label: "Flask REST", detail: "Token auth with role-based access" },
-      { label: "Redis", detail: "Caches read-heavy endpoints" },
-      { label: "Celery", detail: "Daily reminders, monthly reports, CSV exports" },
-      { label: "SQLite", detail: "Users, subjects, chapters, quizzes, scores" },
+      { icon: "layout-dashboard", label: "Vue SPA", detail: "Dashboards for admins and students" },
+      { icon: "user-lock", label: "Flask REST", detail: "Token auth with role-based access" },
+      { icon: "cache-hit-bolt", label: "Redis", detail: "Caches read-heavy endpoints" },
+      { icon: "task-queue", label: "Celery", detail: "Daily reminders, monthly reports, CSV exports" },
+      { icon: "database", label: "SQLite", detail: "Users, subjects, chapters, quizzes, scores" },
     ],
     built: [
       "A relational schema covering users, subjects, chapters, quizzes, questions, scores and summaries.",
@@ -549,21 +532,22 @@ export const projects: Project[] = [
   {
     slug: "scalerbank",
     title: "ScalerBank",
+    short: "A banking app for DevOps learners to deploy.",
     tagline: "A full-stack digital banking app, built as a realistic practice project for DevOps learners.",
     category: "product",
     kind: "Teaching",
     year: "2026",
-    icon: "hammer",
+    icon: "bank",
     repo: `${GH}/DevOps_ScalerBank`,
     overview: [
       "DevOps is easier to learn on something that behaves like a real product. ScalerBank is a banking app with enough moving parts to deploy, monitor and break on purpose.",
       "It has accounts, transfers, bill payments, multi-currency balances, KYC and spending analytics, on a React front end and an Express API.",
     ],
     flow: [
-      { label: "React app", detail: "Dashboards, transfers and insights" },
-      { label: "Express API", detail: "JWT auth, roles, audit logging" },
-      { label: "Ledger", detail: "Double-entry debit and credit per transfer" },
-      { label: "SQLite", detail: "Accounts, transactions and goals" },
+      { icon: "layout-dashboard", label: "React app", detail: "Dashboards, transfers and insights" },
+      { icon: "api", label: "Express API", detail: "JWT auth, roles, audit logging" },
+      { icon: "scale", label: "Ledger", detail: "Double-entry debit and credit per transfer" },
+      { icon: "database", label: "SQLite", detail: "Accounts, transactions and goals" },
     ],
     built: [
       "A double-entry ledger, so every transfer creates balanced debit and credit entries.",
@@ -574,55 +558,26 @@ export const projects: Project[] = [
     ],
     stack: ["react", "vite", "nodedotjs", "express", "sqlite", "jsonwebtokens"],
   },
-  {
-    slug: "kaziranga-matchmaker",
-    preview: { src: "/work/kaziranga-matchmaker.png", width: 1440, height: 900 },
-    title: "The Matchmakers' Hub",
-    tagline: "Helping students in Kaziranga House find their people, not just their timetable.",
-    category: "product",
-    kind: "Personal",
-    year: "2026",
-    icon: "heart",
-    repo: `${GH}/Kazi-Matchmaker`,
-    live: "https://rhino-matchmaker.vercel.app",
-    overview: [
-      "An online degree makes it hard to meet people who share your interests. This is a small, playful web app for one student house to find study partners and friends by what they actually care about.",
-      "It is a single page with no backend: profiles, matches and photos live in the browser.",
-    ],
-    flow: [
-      { label: "Profile", detail: "Interests, a photo and a short intro" },
-      { label: "Discover", detail: "Browse the herd and charge at people" },
-      { label: "Match", detail: "Compatibility from shared interests" },
-      { label: "Radar", detail: "A daily pick from your top matches" },
-      { label: "Herd", detail: "Your matches, with icebreakers" },
-    ],
-    built: [
-      "A compatibility score based on Jaccard similarity of interests, stretched into a friendlier 35–99 band.",
-      "A Rhino Radar daily pick that rotates among your top three matches by date.",
-      "Photo upload with a centre crop to 4:5, shrunk to fit comfortably in localStorage.",
-      "Hash-based routing, light and dark themes, and a fictional seed herd so the demo has matches.",
-    ],
-    stack: ["javascript", "html5", "css", "vercel"],
-  },
 
   // ─────────────────────────────────────────────── Analytics (client work)
   {
     slug: "school-erp-dashboard",
     title: "School ERP Analytics",
+    short: "Made a school's data usable for its staff.",
     tagline: "Making a school's ERP data usable for the people running the school.",
     category: "analytics",
     kind: "Client",
     year: "2024",
-    icon: "chart-column",
+    icon: "school",
     overview: [
       "A school's ERP system was full of data that nobody could easily use. As a data analyst intern, I worked on the data directly and turned it into something the school could act on.",
       "The outcome was insight into improving educational management, packaged as an interactive dashboard rather than a report that gets filed away.",
     ],
     flow: [
-      { label: "ERP data", detail: "Records from across the school's system" },
-      { label: "PostgreSQL", detail: "Managed and queried with advanced SQL" },
-      { label: "Analysis", detail: "Insights on educational management" },
-      { label: "Power BI", detail: "An interactive dashboard for staff" },
+      { icon: "school", label: "ERP data", detail: "Records from across the school's system" },
+      { icon: "database", label: "PostgreSQL", detail: "Managed and queried with advanced SQL" },
+      { icon: "table-search", label: "Analysis", detail: "Insights on educational management" },
+      { icon: "layout-dashboard", label: "Power BI", detail: "An interactive dashboard for staff" },
     ],
     built: [
       "Analysis across the School ERP system to find where educational management could run more efficiently.",
@@ -634,20 +589,21 @@ export const projects: Project[] = [
   {
     slug: "credence-operations",
     title: "Credence Hardware Analytics",
+    short: "Six months of business data, turned into decisions.",
     tagline: "Six months turning a business's operational data into decisions.",
     category: "analytics",
     kind: "Client",
     year: "2023",
-    icon: "trending-up",
+    icon: "goal-target",
     overview: [
       "Credence Hardware Exports already knew where it was hurting. My job as business data manager and analyst was to collect the data behind those problems and work out what to do about them.",
       "The work covered human resources, product-market alignment and day-to-day operational management, and ended in concrete recommendations and KPIs.",
     ],
     flow: [
-      { label: "Problems", detail: "Known issues in HR, product and operations" },
-      { label: "Collect", detail: "Gather the operational data behind them" },
-      { label: "Analyse", detail: "Find what drives each issue" },
-      { label: "Recommend", detail: "Insights and KPIs to track" },
+      { icon: "alert", label: "Problems", detail: "Known issues in HR, product and operations" },
+      { icon: "inbox", label: "Collect", detail: "Gather the operational data behind them" },
+      { icon: "table-search", label: "Analyse", detail: "Find what drives each issue" },
+      { icon: "goal-target", label: "Recommend", detail: "Insights and KPIs to track" },
     ],
     built: [
       "Data collection and analysis aimed at operational issues the business had already identified.",
@@ -658,15 +614,18 @@ export const projects: Project[] = [
   },
 ];
 
-export const projectBySlug = (slug: string) => projects.find((p) => p.slug === slug);
+/** What the Projects list shows. */
+export const projects = writeUps.filter((p) => !p.lab);
+
+export const projectBySlug = (slug: string) => writeUps.find((p) => p.slug === slug);
 
 /** The home page's carousel, in order: alternates live products with the ML work. */
 const FEATURED = [
   "pylens",
   "hif-fault-detection",
-  "jee-cbt-platform",
+  "scalerbank",
   "system-threat-forecast",
-  "pandas-visualizer",
+  "interviewiq",
   "visualization-orchestrator",
   "vyaparai",
   "school-erp-dashboard",

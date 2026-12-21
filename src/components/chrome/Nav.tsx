@@ -7,13 +7,16 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatedIcon, type IconName } from "@/components/icons/AnimatedIcon";
 import { Menu } from "@/components/animate-ui/icons/menu";
 import { X } from "@/components/animate-ui/icons/x";
+import { easeInOut } from "@/components/chrome/SmoothScroll";
 import { site } from "@/content/site";
 import { navSections } from "@/lib/sections";
+import { useActiveTab } from "@/lib/useActiveTab";
 import { cn } from "@/lib/cn";
 
 /** Corner menu. */
 
 const NAV_ICONS: Record<string, IconName> = {
+  profile: "user",
   work: "layers",
   cricket: "cricket-bat",
   story: "scoreboard",
@@ -23,11 +26,11 @@ const NAV_ICONS: Record<string, IconName> = {
 
 /** Panel size: always a true quarter-circle, never wider or taller than the screen. */
 function usePanelSize(open: boolean) {
-  const [size, setSize] = useState({ w: 540, h: 540 });
+  const [size, setSize] = useState({ w: 470, h: 470 });
   useEffect(() => {
     if (!open) return;
     const measure = () => {
-      const r = Math.round(Math.min(560, window.innerWidth * 0.96, window.innerHeight * 0.9));
+      const r = Math.round(Math.min(470, window.innerWidth * 0.94, window.innerHeight * 0.88));
       setSize({ w: r, h: r });
     };
     measure();
@@ -39,7 +42,7 @@ function usePanelSize(open: boolean) {
 
 export function Nav() {
   const [open, setOpen] = useState(false);
-  const [activeId, setActiveId] = useState<string | null>(null);
+  const activeId = useActiveTab();
   const [hovered, setHovered] = useState<number | null>(null);
   const [scrolled, setScrolled] = useState(false);
   const { w: W, h: H } = usePanelSize(open);
@@ -60,30 +63,7 @@ export function Nav() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  // Which section is on screen — its segment is marked.
-  useEffect(() => {
-    const elements = navSections
-      .map((s) => document.getElementById(s.id))
-      .filter((el): el is HTMLElement => el !== null);
-    if (elements.length === 0) return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const viewportCenter = window.innerHeight / 2;
-        entries.forEach((entry) => {
-          const rect = entry.target.getBoundingClientRect();
-          if (rect.top <= viewportCenter && rect.bottom >= viewportCenter) {
-            setActiveId(entry.target.id);
-          }
-        });
-      },
-      { rootMargin: "-45% 0px -45% 0px", threshold: 0 },
-    );
-    elements.forEach((el) => observer.observe(el));
-    return () => observer.disconnect();
-  }, []);
-
-  // Escape closes; focus moves to the first segment when it opens.
+  // Escape closes; focus moves to the current section's link when it opens.
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
@@ -91,7 +71,11 @@ export function Nav() {
     };
     window.addEventListener("keydown", onKey);
     const t = setTimeout(
-      () => document.querySelector<HTMLAnchorElement>("#corner-menu a")?.focus(),
+      () =>
+        (
+          document.querySelector<HTMLAnchorElement>('#corner-menu a[aria-current="true"]') ??
+          document.querySelector<HTMLAnchorElement>("#corner-menu a")
+        )?.focus({ preventScroll: true }),
       220,
     );
     return () => {
@@ -108,7 +92,7 @@ export function Nav() {
       router.push(`/#${id}`);
       return;
     }
-    if (lenis) lenis.scrollTo(target, { offset: -24, duration: 1.4 });
+    if (lenis) lenis.scrollTo(target, { offset: -24, duration: 1.6, easing: easeInOut });
     else target.scrollIntoView({ behavior: "smooth" });
     history.replaceState(null, "", `#${id}`);
   };
@@ -118,6 +102,10 @@ export function Nav() {
   // The track: a circle of radius tx (= ty) around the corner.
   const tx = W * 0.66;
   const ty = H * 0.66;
+  // The thin outer line, and the circle every name is centred on: midway between the beads' edge and that line.
+  const outer = 0.885;
+  const bead = compact ? 18 : 24;
+  const nameR = (tx + bead + W * outer) / 2;
   const n = navSections.length;
   /** Quarter arc around the top-right corner, scaled by f of the panel. */
   const arc = (f: number, inset = 0) => {
@@ -125,6 +113,10 @@ export function Nav() {
     const ry = H * f - inset;
     return `M ${W - rx} 0 A ${rx} ${ry} 0 0 0 ${W} ${ry}`;
   };
+  /** Where link i sits on the track, as an angle from the top edge: the same step every time, so every gap is equal. */
+  const angleOf = (i: number) => ((12 + 66 * (n > 1 ? i / (n - 1) : 0.5)) * Math.PI) / 180;
+  const activeIndex = navSections.findIndex((s) => s.id === activeId);
+  const activeLabel = activeIndex >= 0 ? navSections[activeIndex].navLabel : null;
   const trackArc = `M ${W - tx} 0 A ${tx} ${ty} 0 0 0 ${W} ${ty}`;
 
   return (
@@ -141,7 +133,7 @@ export function Nav() {
           }
           e.preventDefault();
           close(false);
-          if (lenis) lenis.scrollTo(0, { duration: 1.2 });
+          if (lenis) lenis.scrollTo(0, { duration: 1.6, easing: easeInOut });
           else window.scrollTo({ top: 0, behavior: "smooth" });
           history.replaceState(null, "", " ");
         }}
@@ -216,7 +208,7 @@ export function Nav() {
               {[
                 { key: "inner", d: arc(0.28), stroke: "rgba(250,247,241,0.14)", dash: "2 6", w: 1, delay: 0.05 },
                 { key: "track", d: trackArc, stroke: "rgba(250,247,241,0.28)", dash: undefined, w: 1.25, delay: 0.1 },
-                { key: "outer", d: arc(0.86), stroke: "rgba(250,247,241,0.12)", dash: "3 7", w: 1, delay: 0.15 },
+                { key: "outer", d: arc(outer), stroke: "rgba(250,247,241,0.12)", dash: "3 7", w: 1, delay: 0.15 },
                 { key: "rope", d: arc(1, 2.5), stroke: "var(--color-energy)", dash: undefined, w: 3, delay: 0.2 },
               ].map((ring) => (
                 <motion.path
@@ -232,16 +224,25 @@ export function Nav() {
                   transition={{ delay: ring.delay, duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
                 />
               ))}
+              {/* The part of the page already played, up to the current section. */}
+              <motion.path
+                d={trackArc}
+                fill="none"
+                stroke="var(--color-energy)"
+                strokeWidth={2}
+                strokeLinecap="round"
+                initial={{ pathLength: 0, opacity: 0 }}
+                animate={{
+                  pathLength: activeIndex >= 0 ? angleOf(activeIndex) / (Math.PI / 2) : 0,
+                  opacity: activeIndex >= 0 ? 1 : 0,
+                }}
+                transition={{ delay: 0.25, duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
+              />
             </svg>
 
             <ul>
               {navSections.map((section, i) => {
-                // Half an even fan by angle, half even rows by height: the middle
-                // section sits at 45° and the lower names keep clear of the icons above.
-                const t = n > 1 ? i / (n - 1) : 0.5;
-                const byAngle = ((12 + 66 * t) * Math.PI) / 180;
-                const byRow = Math.asin(Math.SQRT1_2 + (t - 0.5) * 0.56);
-                const rad = (byAngle + byRow) / 2;
+                const rad = angleOf(i);
                 const x = tx * Math.cos(rad);
                 const y = ty * Math.sin(rad);
                 const active = activeId === section.id;
@@ -280,9 +281,12 @@ export function Nav() {
                           className={cn(
                             "relative z-10 flex items-center justify-center rounded-full ring-[4px] ring-[#0f1d3d] transition-[background-color,color,transform] duration-300 group-hover:scale-110",
                             compact ? "h-7 w-7" : "h-10 w-10",
-                            active || hot
+                            // Filled means "you are here", and only that. Hover and focus just brighten the edge.
+                            active
                               ? "bg-energy text-ink"
-                              : "bg-[#18295a] text-energy shadow-[inset_0_0_0_1px_rgba(250,247,241,0.18)]",
+                              : hot
+                                ? "bg-[#18295a] text-energy shadow-[inset_0_0_0_1.5px_rgba(250,247,241,0.75)]"
+                                : "bg-[#18295a] text-energy shadow-[inset_0_0_0_1px_rgba(250,247,241,0.18)]",
                           )}
                         >
                           <AnimatedIcon
@@ -292,14 +296,18 @@ export function Nav() {
                             active={hot}
                           />
                         </span>
-                        {/* Name */}
+                        {/* Name: centred on its own circle, on the same line from the corner as its bead. */}
                         <span
                           className={cn(
-                            "absolute font-display leading-none font-bold tracking-tight whitespace-nowrap uppercase transition-[color,transform] duration-300",
-                            "top-1/2 right-full mr-2.5 -translate-y-1/2 group-hover:-translate-x-1",
-                            compact ? "text-sm" : "text-lg",
-                            active || hot ? "text-energy" : "text-paper",
+                            "absolute font-display leading-none font-semibold tracking-[-0.02em] whitespace-nowrap transition-colors duration-300",
+                            compact ? "text-[15px]" : "text-xl",
+                            active ? "text-energy" : hot ? "text-paper" : "text-paper/75",
                           )}
+                          style={{
+                            left: `calc(50% - ${Math.cos(rad) * (nameR - tx)}px)`,
+                            top: `calc(50% + ${Math.sin(rad) * (nameR - ty)}px)`,
+                            transform: "translate(-50%, -50%)",
+                          }}
                         >
                           {section.navLabel}
                         </span>
@@ -322,12 +330,31 @@ export function Nav() {
         aria-controls="corner-menu"
         aria-label={open ? "Close menu" : "Open menu"}
         className={cn(
-          "fixed top-4 right-4 z-[90] flex h-12 w-12 items-center justify-center rounded-full transition-[background-color,box-shadow,transform] duration-300 hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-energy sm:top-5 sm:right-5 sm:h-14 sm:w-14",
+          "fixed top-4 right-4 z-[90] flex h-12 min-w-12 items-center justify-center rounded-full transition-[background-color,box-shadow,transform] duration-300 hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-energy sm:top-5 sm:right-5 sm:h-14 sm:min-w-14",
           open
             ? "bg-energy text-ink shadow-[0_0_0_6px_rgba(255,143,31,0.18)]"
             : "bg-ink text-paper shadow-[0_8px_24px_-8px_rgba(13,23,48,0.55)] ring-1 ring-paper/15",
         )}
       >
+        {/* The section you're in, beside the icon. Folds away on the hero and while the menu is open. */}
+        <span
+          aria-hidden="true"
+          className={cn(
+            "hidden overflow-hidden transition-[max-width,opacity] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] sm:block",
+            scrolled && !open && activeLabel ? "max-w-32 opacity-100" : "max-w-0 opacity-0",
+          )}
+        >
+          <motion.span
+            key={activeLabel}
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.25 }}
+            className="block pl-5 font-display text-[15px] font-semibold tracking-[-0.01em] whitespace-nowrap"
+          >
+            {activeLabel}
+          </motion.span>
+        </span>
+        <span className="flex h-12 w-12 shrink-0 items-center justify-center sm:h-14 sm:w-14">
         <AnimatePresence mode="wait" initial={false}>
           <motion.span
             key={open ? "x" : "menu"}
@@ -340,6 +367,7 @@ export function Nav() {
             {open ? <X size={22} animateOnHover /> : <Menu size={22} animateOnHover />}
           </motion.span>
         </AnimatePresence>
+        </span>
       </button>
     </>
   );

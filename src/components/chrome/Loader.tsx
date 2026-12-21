@@ -151,7 +151,7 @@ export function Loader() {
                 <p className="font-display text-xl font-bold tracking-tight sm:text-2xl">
                   {site.name}
                 </p>
-                <p className="mt-2 font-mono text-[11px] tracking-[0.28em] text-paper/60 uppercase">
+                <p className="mt-2 font-mono text-meta text-paper/70">
                   {site.rotatingWords[0]}
                 </p>
               </motion.div>

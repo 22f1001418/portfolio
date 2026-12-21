@@ -13,9 +13,9 @@ export function CareerStory() {
   return (
     <section
       id="story"
-      className="mx-auto max-w-[1200px] scroll-mt-24 px-5 py-20 sm:px-8 md:px-16 md:py-28"
+      className="mx-auto max-w-[1200px] scroll-mt-24 px-5 py-f55 sm:px-8 md:px-16 md:py-f89"
     >
-      <Reveal className="mx-auto mb-12 max-w-2xl md:mb-16 md:text-center">
+      <Reveal className="mx-auto mb-f34 max-w-2xl md:mb-f55 md:text-center">
         <EditorialHeading>The story so far.</EditorialHeading>
       </Reveal>
 

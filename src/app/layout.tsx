@@ -1,5 +1,8 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Instrument_Serif, Space_Grotesk, JetBrains_Mono } from "next/font/google";
+import { GeistMono } from "geist/font/mono";
+import { GeistPixelSquare } from "geist/font/pixel/square";
+import { GeistSans } from "geist/font/sans";
+import { GeistSerifRegular } from "geist/font/serif/regular";
 import { MotionProvider } from "@/components/chrome/MotionProvider";
 import { Nav } from "@/components/chrome/Nav";
 import { Footer } from "@/components/chrome/Footer";
@@ -13,29 +16,6 @@ import { SmoothScroll } from "@/components/chrome/SmoothScroll";
 import { site } from "@/content/site";
 import { siteUrl } from "@/lib/siteUrl";
 import "./globals.css";
-
-const geist = Geist({
-  variable: "--font-geist",
-  subsets: ["latin"],
-});
-
-const spaceGrotesk = Space_Grotesk({
-  variable: "--font-space-grotesk",
-  subsets: ["latin"],
-});
-
-// Scrapbook captions only — the handwritten-album note.
-const instrumentSerif = Instrument_Serif({
-  variable: "--font-instrument-serif",
-  weight: "400",
-  style: "italic",
-  subsets: ["latin"],
-});
-
-const jetbrainsMono = JetBrains_Mono({
-  variable: "--font-jetbrains-mono",
-  subsets: ["latin"],
-});
 
 const title = `${site.name} — Data Scientist & Storyteller`;
 
@@ -99,7 +79,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${geist.variable} ${spaceGrotesk.variable} ${jetbrainsMono.variable} ${instrumentSerif.variable}`}
+      className={`${GeistSans.variable} ${GeistMono.variable} ${GeistSerifRegular.variable} ${GeistPixelSquare.variable}`}
     >
       <body className="min-h-screen bg-paper font-body text-ink antialiased">
         <script

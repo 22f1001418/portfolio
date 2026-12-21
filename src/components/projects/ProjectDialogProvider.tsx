@@ -1,10 +1,10 @@
 "use client";
 
 import { AnimatePresence } from "framer-motion";
-import { useLenis } from "lenis/react";
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { projectBySlug } from "@/content/projects";
 import { ProjectDialog } from "@/components/projects/ProjectDialog";
+import { useScrollLock } from "@/lib/useScrollLock";
 
 type OpenOptions = {
   /** Grow the dialog out of the card that opened it (the card must share layoutId). */
@@ -30,7 +30,6 @@ export function ProjectDialogProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<{ slug: string; morph: boolean } | null>(null);
   const openerRef = useRef<HTMLElement | null>(null);
   const prevHashRef = useRef("");
-  const lenis = useLenis();
 
   const open = useCallback((slug: string, options: OpenOptions = {}) => {
     if (!projectBySlug(slug)) return;
@@ -67,17 +66,7 @@ export function ProjectDialogProvider({ children }: { children: ReactNode }) {
   }, []);
 
   // The page behind stays put while a project is open.
-  useEffect(() => {
-    if (!state) return;
-    lenis?.stop();
-    const root = document.documentElement;
-    const prevOverflow = root.style.overflow;
-    root.style.overflow = "hidden";
-    return () => {
-      lenis?.start();
-      root.style.overflow = prevOverflow;
-    };
-  }, [state, lenis]);
+  useScrollLock(state !== null);
 
   const project = state ? projectBySlug(state.slug) : undefined;
 

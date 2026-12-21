@@ -26,7 +26,7 @@ export function CurrentWork() {
   return (
     <section
       id="current-work"
-      className="mx-auto max-w-[1200px] scroll-mt-24 px-5 py-20 sm:px-8 md:px-16 md:py-28"
+      className="mx-auto max-w-[1200px] scroll-mt-24 px-5 py-f55 sm:px-8 md:px-16 md:py-f89"
     >
       <Reveal>
         <EditorialHeading className="mb-4">
@@ -34,7 +34,7 @@ export function CurrentWork() {
           <br />
           {currentRole.org}
         </EditorialHeading>
-        <p className="mb-10 font-mono text-xs text-ink-muted sm:text-sm md:mb-12">
+        <p className="mb-f34 font-mono text-meta text-ink-muted">
           {currentRole.location} · {currentRole.start} — {currentRole.end}
         </p>
       </Reveal>

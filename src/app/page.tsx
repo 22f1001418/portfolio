@@ -2,7 +2,7 @@ import { CareerStory } from "@/components/sections/CareerStory/CareerStory";
 import { CurrentWork } from "@/components/sections/CurrentWork/CurrentWork";
 import { Hero } from "@/components/sections/Hero/Hero";
 import { IITMadrasSection } from "@/components/sections/IITMadras/IITMadrasSection";
-import { LabPlaceholder } from "@/components/sections/Lab/LabPlaceholder";
+import { LabSection } from "@/components/sections/Lab/LabSection";
 import { OffTheClockPlaceholder } from "@/components/sections/OffTheClock/OffTheClockPlaceholder";
 import { ProjectDialogProvider } from "@/components/projects/ProjectDialogProvider";
 import { PlayerProfile } from "@/components/sections/PlayerProfile/PlayerProfile";
@@ -22,7 +22,7 @@ export default function Home() {
       <SportsAnalytics />
       <ThingsIKnow />
       <CareerStory />
-      <LabPlaceholder />
+      <LabSection />
       <OffTheClockPlaceholder />
     </main>
     </ProjectDialogProvider>

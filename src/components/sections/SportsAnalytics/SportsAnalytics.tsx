@@ -7,7 +7,7 @@ import { HiddenEighteen } from "@/components/sections/SportsAnalytics/HiddenEigh
 // Code-split — this is well below the fold and has no bearing on LCP.
 const WagonWheel = dynamic(
   () => import("@/components/sections/SportsAnalytics/WagonWheel").then((mod) => mod.WagonWheel),
-  { loading: () => <div className="min-h-[560px] w-full rounded-[28px] bg-paper/[0.03]" /> },
+  { loading: () => <div className="min-h-[420px] w-full" /> },
 );
 
 /** Where the cricket interest is pointed: the kinds of questions sports analytics answers. */
@@ -20,7 +20,8 @@ const FOCUS: { icon: IconName; label: string }[] = [
 /** Cricket, read like an analyst: the intent up top, one analysis panel, and the joke kept as a footnote. */
 export function SportsAnalytics() {
   return (
-    <section id="cricket" className="relative scroll-mt-24 overflow-hidden bg-ink text-paper">
+    <section id="cricket" className="scroll-mt-24 px-3 py-f34 sm:px-5 md:px-8">
+      <div className="relative mx-auto max-w-[1200px] overflow-hidden rounded-[28px] bg-ink text-paper md:rounded-[34px]">
       {/* Floodlight from the top corner. */}
       <span
         aria-hidden="true"
@@ -28,10 +29,10 @@ export function SportsAnalytics() {
       />
       <HiddenEighteen />
 
-      <div className="relative mx-auto max-w-[1200px] px-5 py-24 sm:px-8 md:px-16 md:py-32">
-        <div className="mb-14 grid grid-cols-1 gap-8 lg:mb-16 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:items-end lg:gap-16">
+      <div className="relative px-5 py-f34 sm:px-8 md:px-10 md:py-f55 lg:px-16">
+        <div className="mb-f34 grid grid-cols-1 gap-f21 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:items-end lg:gap-16">
           <Reveal>
-            <EditorialHeading className="text-paper">
+            <EditorialHeading className="text-paper md:text-[clamp(2.5rem,3.9vw,3rem)]">
               Data is fun.
               <br />
               <span className="text-energy">Cricket makes it personal.</span>
@@ -39,12 +40,12 @@ export function SportsAnalytics() {
           </Reveal>
 
           <Reveal delay={0.08}>
-            <p className="font-body text-base leading-relaxed text-paper/75 sm:text-lg">
+            <p className="font-serif text-lg leading-normal text-paper/85">
               Machine learning is my playground, and sports analytics is where I&apos;m headed to
               leave my mark — cricket is where a long-standing obsession and a data career finally
               start pointing the same direction.
             </p>
-            <ul className="mt-6 flex flex-wrap gap-2" aria-label="Where it's headed">
+            <ul className="mt-f13 flex flex-wrap gap-2" aria-label="Where it's headed">
               {FOCUS.map((f) => (
                 <li
                   key={f.label}
@@ -65,15 +66,16 @@ export function SportsAnalytics() {
         </Reveal>
 
         {/* The self-aware beat, kept small. */}
-        <Reveal delay={0.12} className="mt-8 flex max-w-2xl flex-col gap-1.5 pr-20">
+        <Reveal delay={0.12} className="mt-f34 flex max-w-2xl flex-col gap-1.5 pr-20">
           <p className="font-body text-[15px] leading-relaxed text-paper/60">
             I have two kinds of opinions about cricket: data-backed opinions, and opinions for which
             I am currently looking for supporting data.
           </p>
-          <p className="font-mono text-xs text-paper/35">
+          <p className="font-mono text-meta text-paper/55">
             confirmation_bias.py is still in development
           </p>
         </Reveal>
+      </div>
       </div>
     </section>
   );

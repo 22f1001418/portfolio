@@ -1,73 +1,111 @@
 "use client";
 
-import { AnimatePresence, LayoutGroup, motion } from "framer-motion";
-import { useState } from "react";
+import { motion } from "framer-motion";
+import { useEffect, useState, type ReactNode } from "react";
+import { FilterPills } from "@/components/primitives/FilterPills";
 import { ProjectCard } from "@/components/projects/ProjectCard";
+import { LabGrid } from "@/components/sections/Lab/LabGrid";
+import { labEntries, labGroups } from "@/content/lab";
 import { projectCategories, projects } from "@/content/projects";
-import { cn } from "@/lib/cn";
-import type { ProjectCategory } from "@/types/content";
+import type { LabGroup, Project, ProjectCategory } from "@/types/content";
 
-const EASE = [0.22, 1, 0.36, 1] as const;
+type View = "projects" | "labs";
 
-/** Every project, filterable by area. */
-export function WorksGrid() {
-  const [filter, setFilter] = useState<ProjectCategory | "all">("all");
-  const shown = filter === "all" ? projects : projects.filter((p) => p.category === filter);
+const VIEWS: { id: View; label: string; count: number }[] = [
+  { id: "projects", label: "Projects", count: projects.length },
+  { id: "labs", label: "Labs", count: labEntries.length },
+];
 
-  const filters = [
-    { id: "all" as const, label: "All", count: projects.length },
-    ...projectCategories.map((c) => ({
-      ...c,
-      count: projects.filter((p) => p.category === c.id).length,
-    })),
-  ];
+const AREAS = [
+  { id: "all" as const, label: "All projects", count: projects.length },
+  ...projectCategories
+    .map((c) => ({ ...c, count: projects.filter((p) => p.category === c.id).length }))
+    .filter((c) => c.count > 0),
+];
+
+const TOPICS = [
+  { id: "all" as const, label: "All labs", count: labEntries.length },
+  ...labGroups.map((g) => ({ ...g, count: labEntries.filter((e) => e.group === g.id).length })),
+];
+
+/** Every project as the same framed card. One you can see running leads, full width. */
+function ProjectCards({ shown }: { shown: Project[] }) {
+  return (
+    <ul className="grid grid-cols-1 gap-f21 sm:grid-cols-2">
+      {[...shown]
+        .sort((a, b) => Number(!!b.preview) - Number(!!a.preview))
+        .map((p) => (
+          <li key={p.slug} className={p.preview ? "sm:col-span-2" : undefined}>
+            <ProjectCard project={p} wide={!!p.preview} />
+          </li>
+        ))}
+    </ul>
+  );
+}
+
+/** Everything he has built, one kind at a time. The hash keeps the choice (/works#labs), so it can be linked to. */
+export function WorksGrid({ title }: { title: ReactNode }) {
+  const [view, setView] = useState<View>("projects");
+  const [area, setArea] = useState<ProjectCategory | "all">("all");
+  const [topic, setTopic] = useState<LabGroup | "all">("all");
+
+  useEffect(() => {
+    const read = () => {
+      if (window.location.hash === "#labs") setView("labs");
+    };
+    read();
+    window.addEventListener("hashchange", read);
+    return () => window.removeEventListener("hashchange", read);
+  }, []);
+
+  const choose = (next: View) => {
+    setView(next);
+    history.replaceState(null, "", next === "labs" ? "#labs" : window.location.pathname);
+  };
 
   return (
-    <LayoutGroup>
-      <div role="group" aria-label="Filter projects by area" className="mb-10 flex flex-wrap gap-2">
-        {filters.map((f) => {
-          const active = filter === f.id;
-          return (
-            <button
-              key={f.id}
-              type="button"
-              aria-pressed={active}
-              onClick={() => setFilter(f.id)}
-              className={cn(
-                "relative inline-flex items-center gap-2 rounded-full px-4 py-2 font-body text-sm font-semibold transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-energy",
-                active ? "text-paper" : "text-ink-muted ring-1 ring-ink/12 hover:text-ink hover:ring-ink/30",
-              )}
-            >
-              {active ? (
-                <motion.span
-                  layoutId="works-filter-pill"
-                  transition={{ type: "spring", stiffness: 420, damping: 34 }}
-                  className="absolute inset-0 -z-10 rounded-full bg-ink"
-                />
-              ) : null}
-              {f.label}
-              <span className={cn("font-mono text-xs", active ? "text-energy" : "text-ink-muted/70")}>{f.count}</span>
-            </button>
-          );
-        })}
+    <>
+      {/* The big choice sits with the title; the finer one in the rail. */}
+      <div className="mb-f34 flex flex-col gap-f21 border-b border-ink/10 pb-f34 sm:flex-row sm:items-end sm:justify-between">
+        {title}
+        <FilterPills
+          id="works-view"
+          label="Show projects or labs"
+          variant="segment"
+          options={VIEWS}
+          value={view}
+          onChange={choose}
+          className="w-full sm:w-[300px]"
+        />
       </div>
 
-      <motion.ul layout className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-5">
-        <AnimatePresence mode="popLayout" initial={false}>
-          {shown.map((project) => (
-            <motion.li
-              key={project.slug}
-              layout
-              initial={{ opacity: 0, scale: 0.96 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.96 }}
-              transition={{ duration: 0.4, ease: EASE }}
-            >
-              <ProjectCard project={project} />
-            </motion.li>
-          ))}
-        </AnimatePresence>
-      </motion.ul>
-    </LayoutGroup>
+      {/* Side rail to content is 1 : 2φ, so the pictures get the room. */}
+      <div className="grid grid-cols-1 gap-f21 lg:grid-cols-[minmax(0,1fr)_minmax(0,3.236fr)] lg:gap-f55">
+      <div className="min-w-0 lg:sticky lg:top-28 lg:self-start">
+        <div className="max-lg:-mx-5 max-lg:px-4 sm:max-lg:-mx-8 sm:max-lg:px-7 md:max-lg:-mx-16 md:max-lg:px-[60px] lg:-ml-4">
+          {view === "projects" ? (
+            <FilterPills id="works-area" label="Filter projects by area" variant="rail" options={AREAS} value={area} onChange={setArea} />
+          ) : (
+            <FilterPills id="works-topic" label="Filter labs by topic" variant="rail" options={TOPICS} value={topic} onChange={setTopic} />
+          )}
+        </div>
+      </div>
+
+      <motion.div
+        key={`${view}-${view === "projects" ? area : topic}`}
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.35 }}
+        className="min-w-0"
+      >
+        <h2 className="sr-only">{view === "projects" ? "Projects" : "Labs"}</h2>
+        {view === "projects" ? (
+          <ProjectCards shown={area === "all" ? projects : projects.filter((p) => p.category === area)} />
+        ) : (
+          <LabGrid entries={topic === "all" ? labEntries : labEntries.filter((e) => e.group === topic)} />
+        )}
+      </motion.div>
+      </div>
+    </>
   );
 }

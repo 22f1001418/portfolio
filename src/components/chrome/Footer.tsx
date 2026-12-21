@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { AnimatedIcon, IconHoverGroup } from "@/components/icons/AnimatedIcon";
 import { BackToTop } from "@/components/chrome/BackToTop";
 import { site } from "@/content/site";
@@ -23,10 +24,10 @@ export function Footer() {
 
   return (
     <footer id="contact" className="relative scroll-mt-24 bg-ink text-paper">
-      <div className="mx-auto max-w-[1200px] px-5 pt-24 pb-10 sm:px-8 md:px-16 md:pt-32">
-        <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end lg:gap-16">
+      <div className="mx-auto max-w-[1200px] px-5 pt-f89 pb-f34 sm:px-8 md:px-16">
+        <div className="grid grid-cols-1 gap-f34 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end lg:gap-f55">
           <div>
-            <h2 className="font-display text-[clamp(2.75rem,8vw,5rem)] leading-[0.9] font-bold tracking-tight uppercase">
+            <h2 className="font-display text-[clamp(2.75rem,8vw,5rem)] leading-[0.95] font-semibold tracking-[-0.055em]">
               Still <span className="text-energy">curious?</span>
             </h2>
             <p className="mt-6 max-w-md font-body text-base leading-relaxed text-paper/65 sm:text-lg">
@@ -65,7 +66,7 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="mt-20 flex flex-col gap-5 border-t border-paper/10 pt-7 font-body text-sm text-paper/50 md:mt-28 md:flex-row md:items-center md:justify-between">
+        <div className="mt-f55 flex flex-col gap-5 border-t border-paper/10 pt-7 font-body text-sm text-paper/50 md:mt-f89 md:flex-row md:items-center md:justify-between">
           <p>
             © {year} {site.name} · {site.location}
           </p>
@@ -79,9 +80,9 @@ export function Footer() {
                 </li>
               ))}
               <li>
-                <a href="/works" className="transition-colors hover:text-paper">
+                <Link href="/works" className="transition-colors hover:text-paper">
                   All works
-                </a>
+                </Link>
               </li>
             </ul>
           </nav>

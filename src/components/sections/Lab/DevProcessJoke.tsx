@@ -47,12 +47,12 @@ export function DevProcessJoke() {
   const resolved = step === ERRORS.length - 1;
 
   return (
-    <div className="rounded-2xl border border-ink/10 bg-mist/50 p-8">
+    <div className="rounded-3xl border border-ink/10 bg-paper p-f34">
       <p className="mb-3 font-body text-sm font-semibold text-ink-muted">
         My development process
       </p>
 
-      <p className="font-display text-xl font-bold text-ink md:text-2xl">
+      <p className="font-serif text-2xl text-ink md:text-[1.625rem]">
         &ldquo;This should work.&rdquo;
       </p>
 
@@ -86,7 +86,7 @@ export function DevProcessJoke() {
         </button>
       </p>
 
-      <p className="mt-6 font-mono text-[11px] tracking-wide text-ink-muted/70">
+      <p className="mt-6 font-mono text-xs text-ink-muted">
         eventually, it did.
       </p>
     </div>

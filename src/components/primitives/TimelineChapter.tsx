@@ -31,7 +31,7 @@ export function TimelineChapter({
     <IconHoverGroup
       as="article"
       className={cn(
-        "relative rounded-2xl border p-5 shadow-[0_1px_0_rgba(13,23,48,0.04)] transition-colors duration-500 ease-out hover:border-ink/30 sm:p-6",
+        "relative rounded-3xl border p-5 shadow-[0_1px_0_rgba(13,23,48,0.04)] transition-colors duration-500 ease-out hover:border-ink/30 sm:p-6",
         current ? "border-pitch/30 bg-sky/70" : "border-ink/10 bg-paper",
       )}
     >
@@ -45,7 +45,7 @@ export function TimelineChapter({
         )}
       />
 
-      <h3 className="font-display text-xl leading-snug font-bold text-ink sm:text-2xl">
+      <h3 className="font-display text-xl leading-snug font-semibold text-ink sm:text-2xl">
         {role.title}
       </h3>
       <p className="mt-1.5 flex items-center gap-2 font-body text-sm font-semibold text-pitch">
@@ -60,7 +60,7 @@ export function TimelineChapter({
         ) : null}
         {role.org}
       </p>
-      <p className="mb-3 font-body text-sm text-ink-muted md:hidden">
+      <p className="mb-3 font-mono text-meta text-ink-muted md:hidden">
         {role.start} — {role.end}
       </p>
       <div className="mb-2 hidden md:block" />
@@ -70,7 +70,7 @@ export function TimelineChapter({
         {role.tags.map((tag) => (
           <li
             key={tag}
-            className="rounded-full bg-mist px-2.5 py-1 font-mono text-[10px] tracking-wider text-ink-muted uppercase"
+            className="rounded-full bg-mist px-2.5 py-1 font-mono text-xs text-ink-muted"
           >
             {tag}
           </li>
@@ -85,13 +85,13 @@ export function TimelineChapter({
       <p
         aria-hidden="true"
         className={cn(
-          "font-display text-6xl leading-none font-bold tracking-tighter",
+          "font-display text-5xl leading-none font-semibold tracking-tighter",
           current ? "text-energy/35" : "text-pitch/12",
         )}
       >
         {year}
       </p>
-      <p className="mt-2 font-display text-lg leading-tight font-bold text-ink">
+      <p className="mt-2 font-mono text-[15px] leading-tight font-medium text-ink">
         {role.start} — {role.end}
       </p>
       <p className="mt-1 font-body text-sm text-ink-muted">
