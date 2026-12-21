@@ -12,6 +12,7 @@
   /* Accents — never let all of these compete in one viewport */
   --color-pitch: #0b3a8e; /* deep India blue — the main colour */
   --color-data: #1f6fe5; /* jersey blue — data/technology accent */
+  --color-data-light: #6ba4f7; /* the same jersey blue, lighter — last step when blues run dark to light */
   --color-energy: #ff8f1f; /* saffron — highlights, the marker swipe */
   --color-sunset: #f26a1b; /* deeper saffron for small playful bits */
   --color-ball: #c8102e; /* cricket-ball leather red — cursor, the live dot */
