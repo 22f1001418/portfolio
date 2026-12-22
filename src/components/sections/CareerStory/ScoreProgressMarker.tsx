@@ -55,7 +55,7 @@ export function ScoreProgressMarker({
     <div
       ref={railRef}
       aria-hidden="true"
-      className="absolute left-4 w-[3px] -translate-x-1/2 rounded-full bg-ink/10 md:left-1/2"
+      className="absolute left-4 w-[3px] -translate-x-1/2 rounded-full bg-ink/10 md:left-[calc((100%-89px)*0.382+44.5px)]"
       style={bounds ? { top: bounds.top, height: bounds.height } : { top: 0, bottom: 0, opacity: 0 }}
     >
       {!reducedMotion && (

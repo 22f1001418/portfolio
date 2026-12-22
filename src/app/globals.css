@@ -114,7 +114,7 @@ body {
 /* Page loader. Plain CSS on transform and opacity: it starts with the first paint and lifts on its own clock, so a slow
    phone never waits for scripts, and it stays smooth while the page sets itself up behind it. */
 .km-loader {
-  --lift-at: 2s;
+  --lift-at: 1.6s; /* the ball has landed and the name is up */
   background: linear-gradient(to bottom, #16409a, var(--color-pitch) 45%, var(--color-ink));
   animation:
     km-lift 0.85s cubic-bezier(0.76, 0, 0.24, 1) var(--lift-at) forwards,

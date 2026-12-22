@@ -65,6 +65,7 @@ export function PlayerProfile() {
               tint={fragment.tint}
               title={fragment.title}
               body={fragment.body}
+              className="max-md:flex-row max-md:p-5"
             />
           </Reveal>
         ))}

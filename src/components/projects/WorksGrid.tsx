@@ -36,7 +36,7 @@ function ProjectCards({ shown }: { shown: Project[] }) {
         .sort((a, b) => Number(!!b.preview) - Number(!!a.preview))
         .map((p) => (
           <li key={p.slug} className={p.preview ? "sm:col-span-2" : undefined}>
-            <ProjectCard project={p} wide={!!p.preview} />
+            <ProjectCard project={p} wide={!!p.preview} golden />
           </li>
         ))}
     </ul>
@@ -71,7 +71,7 @@ export function WorksGrid({ title }: { title: ReactNode }) {
   return (
     <>
       {/* The big choice sits with the title; the finer one in the rail. */}
-      <div className="mb-f34 flex flex-col gap-f21 border-b border-ink/10 pb-f34 sm:flex-row sm:items-end sm:justify-between">
+      <div className="mb-f13 flex flex-col gap-f21 border-b border-ink/10 pb-f21 sm:mb-f34 sm:flex-row sm:pb-f34 sm:items-end sm:justify-between">
         {title}
         <FilterPills
           id="works-view"

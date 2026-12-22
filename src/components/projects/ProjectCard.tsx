@@ -11,11 +11,14 @@ import type { Project } from "@/types/content";
 export function ProjectCard({
   project,
   wide = false,
+  golden = false,
   className,
 }: {
   project: Project;
   /** Full-row version, with a wider picture. */
   wide?: boolean;
+  /** A picture in the golden ratio, like the labs. Shorter than the 4:3 of the home page row. */
+  golden?: boolean;
   className?: string;
 }) {
   const { open } = useProjectDialog();
@@ -38,8 +41,8 @@ export function ProjectCard({
         style={{ borderRadius: CARD_RADIUS }}
         className="flex h-full flex-col bg-paper p-1.5 shadow-[0_1px_2px_rgba(13,23,48,0.06)] ring-1 ring-ink/10 transition-shadow duration-500 group-hover:shadow-[0_2px_4px_rgba(13,23,48,0.04),0_21px_34px_-13px_rgba(13,23,48,0.18)] group-hover:ring-ink/15 group-focus-visible:outline-2 group-focus-visible:outline-offset-4 group-focus-visible:outline-energy"
       >
-        <div className={cn("relative overflow-hidden rounded-[18px]", wide ? "aspect-[4/3] sm:aspect-[2/1]" : "aspect-[4/3]")}>
-          <ProjectMedia project={project} sizes={wide ? "(min-width: 1024px) 870px, 112vw" : undefined} />
+        <div className={cn("relative overflow-hidden rounded-[18px]", golden ? "aspect-golden" : "aspect-[4/3]", wide && "sm:aspect-[2/1]")}>
+          <ProjectMedia project={project} sizes={wide ? "(min-width: 1024px) 870px, 112vw" : undefined} eager={wide} />
         </div>
 
         <div className="flex flex-1 items-end justify-between gap-4 px-3 pt-4 pb-3">
