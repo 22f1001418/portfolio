@@ -92,7 +92,7 @@ export function SkillFolders() {
           key={category.title}
           onPointerEnter={(e) => e.pointerType === "mouse" && setHoveredRow(category.title)}
           onPointerLeave={() => setHoveredRow((r) => (r === category.title ? null : r))}
-          className="grid grid-cols-1 items-center gap-4 border-t border-ink/10 py-6 first:border-t-0 sm:grid-cols-[144px_minmax(0,1fr)] sm:gap-8 lg:gap-12"
+          className="grid grid-cols-[120px_minmax(0,1fr)] items-center gap-4 border-t border-ink/10 py-6 first:border-t-0 sm:grid-cols-[144px_minmax(0,1fr)] sm:gap-8 lg:gap-12"
         >
           <div className="aspect-square w-[120px] sm:w-full">
             <IconFolder
@@ -106,9 +106,10 @@ export function SkillFolders() {
             />
           </div>
 
-          <div>
-            <p className="font-serif text-lg mb-3 text-ink-muted">{category.tagline}</p>
-            <ul className="flex flex-wrap gap-2">
+          {/* On phones the tagline sits beside the folder and the skills run full width under both. */}
+          <div className="contents sm:block">
+            <p className="font-serif text-lg leading-snug text-ink-muted sm:mb-3 sm:leading-normal">{category.tagline}</p>
+            <ul className="col-span-2 flex flex-wrap gap-2">
               {category.skills.map((skill) => (
                 <li
                   key={skill}

@@ -30,6 +30,8 @@ export function Carousel({
   const frameRef = useRef<HTMLDivElement>(null);
   const target = useRef(0);
   const frame = useRef<number | null>(null);
+  /** Running while the browser itself glides the row to `target`. */
+  const nativeGlide = useRef<ReturnType<typeof setTimeout> | null>(null);
   const reduced = useReducedMotion();
   const [edge, setEdge] = useState({ start: true, end: false });
   const barRef = useRef<HTMLDivElement>(null);
@@ -67,8 +69,10 @@ export function Carousel({
     const el = trackRef.current;
     if (!el || frame.current !== null) return;
     let last = performance.now();
+    // Kept here, not read back: many screens round scrollLeft to whole pixels, which would swallow the last small steps.
+    let at = el.scrollLeft;
     const step = (now: number) => {
-      const diff = target.current - el.scrollLeft;
+      const diff = target.current - at;
       if (Math.abs(diff) < 0.5 || reduced) {
         el.scrollLeft = target.current;
         frame.current = null;
@@ -78,7 +82,8 @@ export function Carousel({
       // Time-based easing: the same feel at any frame rate.
       const dt = Math.min(now - last, 250);
       last = now;
-      el.scrollLeft += diff * (1 - Math.exp(-dt / 160));
+      at += diff * (1 - Math.exp(-dt / 160));
+      el.scrollLeft = at;
       frame.current = requestAnimationFrame(step);
     };
     frame.current = requestAnimationFrame(step);
@@ -89,9 +94,16 @@ export function Carousel({
       const el = trackRef.current;
       if (!el) return;
       target.current = Math.max(0, Math.min(el.scrollWidth - el.clientWidth, next));
+      // A snapping row pulls every small step straight back to the card it left, so there the browser does the gliding.
+      if (getComputedStyle(el).scrollSnapType !== "none") {
+        if (nativeGlide.current) clearTimeout(nativeGlide.current);
+        nativeGlide.current = setTimeout(() => (nativeGlide.current = null), 250);
+        el.scrollTo({ left: target.current, behavior: reduced ? "instant" : "smooth" });
+        return;
+      }
       glide();
     },
-    [glide],
+    [glide, reduced],
   );
 
   useEffect(() => {
@@ -122,7 +134,11 @@ export function Carousel({
 
     // Touch, trackpad and keyboard scrolling move the row natively: keep the target in step.
     const onScroll = () => {
-      if (frame.current === null) target.current = el.scrollLeft;
+      if (nativeGlide.current) {
+        // Still on its way: over once the row has been still for a moment.
+        clearTimeout(nativeGlide.current);
+        nativeGlide.current = setTimeout(() => (nativeGlide.current = null), 150);
+      } else if (frame.current === null) target.current = el.scrollLeft;
       sync();
     };
 
@@ -166,6 +182,9 @@ export function Carousel({
       press = null;
     };
     const onDown = (e: PointerEvent) => {
+      // A finger or mouse on the row takes over from the arrows.
+      if (nativeGlide.current) clearTimeout(nativeGlide.current);
+      nativeGlide.current = null;
       if (e.pointerType !== "mouse" || e.button !== 0) return;
       stopGlide();
       press = { x: e.clientX, left: el.scrollLeft, moved: false };
@@ -204,7 +223,7 @@ export function Carousel({
     if (!el || !first) return;
     // One card's width plus the gap.
     const stride = first.offsetWidth + (parseFloat(getComputedStyle(el).columnGap) || 21);
-    const base = frame.current === null ? el.scrollLeft : target.current;
+    const base = frame.current === null && nativeGlide.current === null ? el.scrollLeft : target.current;
     scrollToTarget((Math.round(base / stride) + dir) * stride);
   };
 
@@ -214,10 +233,11 @@ export function Carousel({
         <div style={{ marginLeft: -bleed.left, marginRight: -bleed.right }}>
           <ul
             ref={trackRef}
+            // Cards snap into place under a finger only: the mouse moves the row in small steps, which snapping would undo.
             // The row clips whatever leaves it, so it is tall enough for a card's shadow to fade out; the controls move back up by the same amount.
             aria-label={`Selected ${label}`}
             className={cn(
-              "flex snap-x snap-mandatory gap-f21 overflow-x-auto overscroll-x-contain pt-f21 pb-f89 [scrollbar-width:none] md:cursor-grab md:snap-none [&::-webkit-scrollbar]:hidden",
+              "flex gap-f21 overflow-x-auto overscroll-x-contain pt-f21 pb-f89 [scrollbar-width:none] md:cursor-grab max-md:pointer-coarse:snap-x max-md:pointer-coarse:snap-mandatory [&::-webkit-scrollbar]:hidden",
               dragging && "select-none md:cursor-grabbing [&_*]:pointer-events-none",
             )}
             style={{ paddingLeft: bleed.left, paddingRight: bleed.right, scrollPaddingLeft: bleed.left }}

@@ -66,7 +66,7 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="mt-f55 flex flex-col gap-5 border-t border-paper/10 pt-7 font-body text-sm text-paper/50 md:mt-f89 md:flex-row md:items-center md:justify-between">
+        <div className="mt-f55 flex flex-col gap-5 border-t border-paper/10 pt-7 font-body text-sm text-paper/50 md:mt-f89 lg:flex-row lg:items-center lg:justify-between lg:pr-28 2xl:pr-0">
           <p>
             © {year} {site.name} · {site.location}
           </p>

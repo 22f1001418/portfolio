@@ -12,6 +12,7 @@
   /* Accents — never let all of these compete in one viewport */
   --color-pitch: #0b3a8e; /* deep India blue — the main colour */
   --color-data: #1f6fe5; /* jersey blue — data/technology accent */
+  --color-data-light: #6ba4f7; /* the same jersey blue, lighter — last step when blues run dark to light */
   --color-energy: #ff8f1f; /* saffron — highlights, the marker swipe */
   --color-sunset: #f26a1b; /* deeper saffron for small playful bits */
   --color-ball: #c8102e; /* cricket-ball leather red — cursor, the live dot */
@@ -113,7 +114,7 @@ body {
 /* Page loader. Plain CSS on transform and opacity: it starts with the first paint and lifts on its own clock, so a slow
    phone never waits for scripts, and it stays smooth while the page sets itself up behind it. */
 .km-loader {
-  --lift-at: 2s;
+  --lift-at: 1.6s; /* the ball has landed and the name is up */
   background: linear-gradient(to bottom, #16409a, var(--color-pitch) 45%, var(--color-ink));
   animation:
     km-lift 0.85s cubic-bezier(0.76, 0, 0.24, 1) var(--lift-at) forwards,

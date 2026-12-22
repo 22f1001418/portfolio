@@ -67,8 +67,8 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
     <ReactLenis
       root
       options={{
-        // Lower glides for longer, but below this the page visibly trails the wheel.
-        lerp: 0.075,
+        // Lower glides for longer, but then the page trails the wheel: at 0.075 one notch took a second to settle.
+        lerp: 0.12,
         wheelMultiplier: 1,
         autoRaf: mouse,
         smoothWheel: mouse,

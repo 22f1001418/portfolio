@@ -1,7 +1,7 @@
 import type { IconName } from "@/components/icons/AnimatedIcon";
-import { FlowCard } from "@/components/primitives/FlowCard";
 import { EditorialHeading } from "@/components/primitives/EditorialHeading";
 import { Reveal } from "@/components/primitives/Reveal";
+import { HowIWork } from "@/components/sections/ThingsIKnow/HowIWork";
 import { SkillFolders } from "@/components/sections/ThingsIKnow/SkillFolders";
 import { workingTraits } from "@/content/skills";
 
@@ -32,22 +32,9 @@ export function ThingsIKnow() {
         <Reveal className="mb-f21">
           <h3 className="font-display text-2xl font-semibold tracking-[-0.03em] text-ink">How I work</h3>
         </Reveal>
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {workingTraits.map((trait, i) => (
-            <Reveal key={trait.label} delay={i * 0.06} className="h-full">
-              <FlowCard
-                layout="row"
-                lift={false}
-                size="sm"
-                titleAs="h4"
-                icon={TRAIT_ICONS[trait.label] ?? "sparkles"}
-                tint="bg-blush text-sunset"
-                title={trait.label}
-                body={trait.body}
-              />
-            </Reveal>
-          ))}
-        </div>
+        <Reveal>
+          <HowIWork traits={workingTraits.map((t) => ({ ...t, icon: TRAIT_ICONS[t.label] ?? "sparkles" }))} />
+        </Reveal>
       </div>
     </section>
   );

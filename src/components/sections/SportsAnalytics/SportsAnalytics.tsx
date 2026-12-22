@@ -6,17 +6,18 @@ import { HiddenEighteen } from "@/components/sections/SportsAnalytics/HiddenEigh
 // Code-split — this is well below the fold and has no bearing on LCP.
 const WagonWheel = dynamic(
   () => import("@/components/sections/SportsAnalytics/WagonWheel").then((mod) => mod.WagonWheel),
-  { loading: () => <div className="min-h-[420px] w-full" /> },
+  { loading: () => <div className="min-h-[760px] w-full md:min-h-[420px]" /> },
 );
 
 /** Where the cricket interest is pointed: the kinds of questions sports analytics answers. */
 const FOCUS = ["Player performance", "Match-ups", "Win probability"];
 
-/** Cricket, read like an analyst: the intent up top, one analysis panel, and the joke kept as a footnote. */
+/** Laid out as two golden splits, one turned against the other: wide words over narrow, then the narrow wheel beside its wide reading.
+ * Cricket, read like an analyst: the intent up top, one analysis panel, and the joke kept as a footnote. */
 export function SportsAnalytics() {
   return (
     <section id="cricket" className="scroll-mt-24 px-3 py-f34 sm:px-5 md:px-8">
-      <div className="relative mx-auto max-w-[1200px] overflow-hidden rounded-[28px] bg-ink text-paper md:rounded-[34px]">
+      <div className="relative mx-auto max-w-[1200px] overflow-hidden rounded-[21px] bg-ink text-paper md:rounded-[34px]">
       {/* Floodlight from the top corner. */}
       <span
         aria-hidden="true"
@@ -25,9 +26,9 @@ export function SportsAnalytics() {
       <HiddenEighteen />
 
       <div className="relative px-5 py-f34 sm:px-8 md:px-10 md:py-f55 lg:px-16">
-        <div className="mb-f34 grid grid-cols-1 gap-f21 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:items-end lg:gap-16">
+        <div className="mb-f34 grid grid-cols-1 gap-f21 lg:grid-cols-[minmax(0,1.618fr)_minmax(0,1fr)] lg:gap-f55">
           <Reveal>
-            <EditorialHeading className="text-paper md:text-[clamp(2.5rem,3.9vw,3rem)]">
+            <EditorialHeading className="text-paper md:text-[clamp(2.6875rem,4.4vw,3.4375rem)]">
               Data is fun.
               <br />
               <span className="text-energy">Cricket makes it personal.</span>

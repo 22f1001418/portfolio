@@ -1,8 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { GeistMono } from "geist/font/mono";
-import { GeistPixelSquare } from "geist/font/pixel/square";
 import { GeistSans } from "geist/font/sans";
 import { GeistSerifRegular } from "geist/font/serif/regular";
+import localFont from "next/font/local";
 import { MotionProvider } from "@/components/chrome/MotionProvider";
 import { Nav } from "@/components/chrome/Nav";
 import { Footer } from "@/components/chrome/Footer";
@@ -16,6 +16,15 @@ import { SmoothScroll } from "@/components/chrome/SmoothScroll";
 import { site } from "@/content/site";
 import { siteUrl } from "@/lib/siteUrl";
 import "./globals.css";
+
+// Only the live score and lab plates use it, so it does not hold up the first screen like the package version did.
+const GeistPixelSquare = localFont({
+  src: "../../node_modules/geist/dist/fonts/geist-pixel/GeistPixel-Square.woff2",
+  variable: "--font-geist-pixel-square",
+  weight: "500",
+  preload: false,
+  adjustFontFallback: false,
+});
 
 const title = `${site.name} — Data Scientist & Storyteller`;
 

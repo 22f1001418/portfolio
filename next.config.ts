@@ -31,6 +31,11 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  images: {
+    // AVIF is smaller than WebP at the same quality; older browsers still get WebP.
+    formats: ["image/avif", "image/webp"],
+    minimumCacheTTL: 2678400, // 31 days: give a changed picture a new file name
+  },
   async headers() {
     return [{ source: "/(.*)", headers: securityHeaders }];
   },
